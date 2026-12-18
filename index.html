@@ -323,6 +323,8 @@ const CONFIG = {
   },
 
   /* Business targets (Zeke's own numbers) */
+  /* The day each client's hours started being tracked. The effective hourly rate only counts hours and money from this day on. */
+  hoursSince: { c2c:'2026-12-07', tbc:'2026-12-03' },
   targets: {
     monthlyExpenses: 6000,     // what ZKC must cover every month
     hourlyFloor: 45,           // break-even rate, never go under
@@ -1106,14 +1108,28 @@ function bizStats(range = RANGE){
     let earned = 0;
     if(c.billing.model.indexOf('retainer')===0){ const months = b.days ? b.days/30.4 : Math.max(1,monthsBetween(DATA.payments.filter(p=>p.client===c.id).map(p=>p.date)[0]||iso(TODAY), b.end)); earned = c.billing.fee * months; }
     else if(c.billing.model==='hourly') earned = hrs * c.billing.hourlyRate;
-    per[c.id] = { client:c, hours:hrs, earned, rate: hrs>0 ? earned/hrs : null, share:0 };
+    /* Effective hourly rate counts only the clients whose hours are tracked, and only from the day tracking started. */
+    let rEarn = 0, rHrs = 0, rated = false;
+    const since = c.hoursSince || (CONFIG.hoursSince||{})[c.id];
+    if(since && (c.billing.model==='hourly' || c.billing.model==='retainer+hours')){
+      const s0 = parseISO(since), s1 = b.start > s0 ? b.start : s0;
+      if(s1 <= b.end){
+        rated = true;
+        const wb = { start:s1, end:b.end }, winDays = Math.max(1, Math.round((b.end-s1)/864e5)+1), winMonths = winDays/30.4;
+        rHrs = sum(rowsFor('hours',c.id,wb),r=>r.hours);
+        if(c.billing.model==='hourly') rEarn = rHrs * c.billing.hourlyRate;
+        else { const extra = Math.max(0, rHrs - (c.billing.includedHours||0)*winMonths), perHr = c.billing.blockHours>0 ? c.billing.blockPrice/c.billing.blockHours : 0;
+          rEarn = Math.min(c.billing.fee*winMonths + extra*perHr, (c.billing.cap||Infinity)*winMonths); }
+      }
+    }
+    per[c.id] = { client:c, hours:hrs, earned, rate: rated && rHrs>0 ? rEarn/rHrs : null, rateEarn:rEarn, rateHours:rHrs, share:0 };
   });
   const totalEarned = sum(Object.values(per),x=>x.earned);
   Object.values(per).forEach(x=>x.share = totalEarned>0 ? x.earned/totalEarned*100 : 0);
   const retainerClients = real.filter(c=>c.billing.model.indexOf('retainer')===0).sort((x,y)=>y.billing.fee-x.billing.fee);
   const lastSigned = real.filter(c=>c.since).sort((x,y)=>y.since.localeCompare(x.since))[0] || null;
   return { clients, real, adClients, accounts, hoursTotal, billableHours, revenue, mrr, hourlyCount, per, totalEarned,
-    effRate: billableHours>0 && totalEarned>0 ? totalEarned/billableHours : null,
+    effRate: sum(Object.values(per),x=>x.rateHours)>0 && sum(Object.values(per),x=>x.rateEarn)>0 ? sum(Object.values(per),x=>x.rateEarn)/sum(Object.values(per),x=>x.rateHours) : null,
     concentration: mrr>0 && retainerClients.length>1 ? retainerClients[0].billing.fee/mrr*100 : (retainerClients.length===1?100:0),
     topClient: retainerClients[0] ? retainerClients[0].name : '',
     adSpendClients: adAll.spend, ...(function(){ const rc = real.filter(c=>tracksOf(c).revenue); const st = rc.map(c=>profitStages(c,b)).filter(Boolean); const rv = sum(rc,c=>clientRevenue(c,b)||0); const sp = sum(rc,c=>aggCamp(rowsFor('campaigns',c.id,b)).spend); return { genRevenue:rv, genSpend:sp, blendedRoas: sp>0 ? rv/sp : null, hasRevenue: rc.length>0, totalProfit: sum(st,x=>x.atTracked?x.atTracked.profit:0), stages: st }; })(), qualified: adAll.qual, salesReady: adAll.sr, customers: adAll.cust,
