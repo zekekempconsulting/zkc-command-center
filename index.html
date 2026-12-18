@@ -596,7 +596,7 @@ async function fetchTab(gid, pubIdOverride){
   const bucket = Math.floor(Date.now()/(5*60*1000));
   const pub = pubIdOverride || CONFIG.data.pubId;
   const url = pub ? 'https://docs.google.com/spreadsheets/d/e/'+pub+'/pub?gid='+gid+'&single=true&output=csv&_ts='+bucket : 'https://docs.google.com/spreadsheets/d/'+CONFIG.data.sheetId+'/export?format=csv&gid='+gid+'&_ts='+bucket;
-  const res = await fetch(url); if(!res.ok) throw new Error('Sheet tab '+gid+' returned '+res.status);
+  const ac = new AbortController(), tm = setTimeout(()=>ac.abort(), 30000); let res; try{ res = await fetch(url, { signal: ac.signal }); } finally { clearTimeout(tm); } if(!res.ok) throw new Error('Sheet tab '+gid+' returned '+res.status);
   return csvParse(await res.text());
 }
 /* Signed agreement dates, from the contracts. These win over the sheet. */
@@ -2266,9 +2266,9 @@ function startLoading(){
   const ls = document.getElementById('loading-screen'); ls.classList.remove('hidden');
   const ring = document.getElementById('ring-progress'), pct = document.getElementById('load-pct'), txt = document.getElementById('load-text');
   const steps = ['Opening Command Center','Reading Client Data','Scoring Performance','Building Dashboards'];
-  let p = 0; const dataP = loadData(); let done = false; const fontsP = (document.fonts && document.fonts.ready) ? document.fonts.ready.catch(()=>{}) : Promise.resolve(); Promise.all([dataP, Promise.race([fontsP, new Promise(r=>setTimeout(r,4000))])]).then(()=>done=true);
+  let p = 0; const dataP = loadData(); let done = false; const fontsP = (document.fonts && document.fonts.ready) ? document.fonts.ready.catch(()=>{}) : Promise.resolve(); Promise.all([dataP, Promise.race([fontsP, new Promise(r=>setTimeout(r,1500))])]).then(()=>done=true);
   const iv = setInterval(()=>{ p += done ? 6 : Math.max(.4, (88-p)*.05); if(p>100) p=100; ring.style.strokeDashoffset = 565.5*(1-p/100); pct.textContent = Math.round(p)+'%'; txt.textContent = steps[Math.min(3,Math.floor(p/26))];
-    if(p>=100){ clearInterval(iv); buildChrome(); renderAll(); document.getElementById('dashboard').classList.add('show'); requestAnimationFrame(()=>ls.classList.add('hidden')); setInterval(async()=>{ if(CONFIG.data.sheetId){ await loadData(); renderAll(); } }, CONFIG.data.refreshMinutes*60000); } }, 30);
+    if(p>=100){ clearInterval(iv); document.getElementById('dashboard').classList.add('show'); try{ buildChrome(); renderAll(); } catch(err){ console.error(err); const bn = document.createElement('div'); bn.style.cssText='background:#D6453D;color:#fff;padding:12px 18px;font:600 13px Montserrat,sans-serif;position:sticky;top:0;z-index:9999'; bn.textContent='Something Failed While Drawing This Page: '+(err && err.message || err); document.getElementById('dashboard').prepend(bn); } ls.classList.add('hidden'); setInterval(async()=>{ if(CONFIG.data.sheetId){ await loadData(); renderAll(); } }, CONFIG.data.refreshMinutes*60000); } }, 30);
 }
 function tryPw(){ const v = document.getElementById('pw-input').value.trim(); if(v.toLowerCase()===CONFIG.brand.access.toLowerCase()){ sessionStorage && 0; startLoading(); } else { document.getElementById('pw-error').classList.add('show'); document.getElementById('pw-card').classList.add('shake'); setTimeout(()=>document.getElementById('pw-card').classList.remove('shake'),500); } }
 document.getElementById('pw-submit').addEventListener('click', tryPw);
