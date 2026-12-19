@@ -1279,14 +1279,14 @@ function analyzeClient(c){
 }
 function analyzeBusiness(){
   const z = bizStats(), T = CONFIG.targets, A = buildAlerts();
-  const r = rankClients(z.adClients.filter(c=>c.type!=='Internal'));
+  const r = snapEntries(z.adClients.filter(c=>c.type!=='Internal'));
   const good = r.filter(x=>['excellent','good'].includes(x.s.tier.key)), bad = r.filter(x=>['average','poor'].includes(x.s.tier.key));
   let h = '<div class="grid g2"><div class="card"><h3>What Is Working</h3><ul class="todo">'
-    + good.map(x=>'<li><b>'+esc(x.c.name)+'</b> is '+esc(x.s.tier.label.toLowerCase())+' ('+x.s.score+').</li>').join('')
+    + good.map(x=>'<li><b>'+esc(x.c.name+(x.acct?' ('+x.acct+')':''))+'</b> is '+esc(x.s.tier.label.toLowerCase())+' ('+x.s.score+').</li>').join('')
     + (z.mrr>=T.monthlyExpenses?'<li>Retainers cover the monthly expenses.</li>':'')
     + (z.effRate!=null && z.effRate>=T.hourlyBase?'<li>Effective rate is '+fmt.usd(z.effRate,0)+'/hr, above standard.</li>':'')
     + '</ul></div><div class="card"><h3>Concerns</h3><ul class="todo">'
-    + bad.map(x=>'<li><b>'+esc(x.c.name)+'</b> is '+esc(x.s.tier.label.toLowerCase())+'. '+esc(x.s.holdBack[0]?x.s.holdBack[0].why:'')+'</li>').join('')
+    + bad.map(x=>'<li><b>'+esc(x.c.name+(x.acct?' ('+x.acct+')':''))+'</b> is '+esc(x.s.tier.label.toLowerCase())+'. '+esc(x.s.holdBack[0]?x.s.holdBack[0].why:'')+'</li>').join('')
     + (z.mrr<T.monthlyExpenses?'<li>Retainers are '+fmt.usd(z.mrr)+' of the '+fmt.usd(T.monthlyExpenses)+' monthly need.</li>':'')
     + (z.effRate!=null && z.effRate<T.hourlyBase?'<li>Effective rate is '+fmt.usd(z.effRate,0)+'/hr, under the '+fmt.usd(T.hourlyBase)+' standard.</li>':'')
     + (z.concentration>=50?'<li>'+Math.round(z.concentration)+'% of retainers come from '+esc(z.topClient)+'.</li>':'')
@@ -1664,7 +1664,7 @@ function kpi(label, value, sub, opts={}){
 }
 function renderOverview(){
   const b = rangeBounds(), z = bizStats(), T = CONFIG.targets;
-  const ranked = rankClients(z.adClients.filter(c=>c.type!=='Internal'));
+  const ranked = snapEntries(z.adClients.filter(c=>c.type!=='Internal'));
   const gap = z.mrr - T.monthlyExpenses;
   const rvSales = sum(z.real.filter(c=>tracksOf(c).revenue),c=>aggCamp(rowsFor('campaigns',c.id,b)).cust);
   const qc = z.real.filter(c=>tracksOf(c).qualified), qa = aggCamp(qc.flatMap(c=>rowsFor('campaigns',c.id,b)));
@@ -1693,7 +1693,7 @@ function renderOverview(){
     + '</div>';
 
   h += '<div class="sec">Client Performance <span class="hint">Best at the top. Hover a badge for the reasons.</span></div><div class="grid g-12-8"><div class="card">';
-  ranked.forEach(x=>{ h += '<div class="alert"><div style="min-width:230px">'+tierBadge(x.s)+'</div><div style="flex:1"><div class="ttl">'+esc(x.c.name)+'</div><div class="sub">'+esc(x.s.holdBack&&x.s.holdBack[0]?x.s.holdBack[0].label+': '+x.s.holdBack[0].value:(x.s.reason||'Nothing flagged'))+'</div></div><button class="go" data-open="'+x.c.id+'">Open</button></div>'; });
+  ranked.forEach(x=>{ h += '<div class="alert"><div style="min-width:230px">'+tierBadge(x.s)+'</div><div style="flex:1"><div class="ttl">'+esc(x.c.name+(x.acct?' · '+x.acct:''))+'</div><div class="sub">'+esc(x.s.holdBack&&x.s.holdBack[0]?x.s.holdBack[0].label+': '+x.s.holdBack[0].value:(x.s.reason||'Nothing flagged'))+'</div></div><button class="go" data-open="'+x.c.id+'"'+(x.acct?' data-acct="'+esc(x.acct)+'"':'')+'>Open</button></div>'; });
   if(!ranked.length) h += '<div class="empty-state">No ad clients yet.</div>';
   h += '</div>';
   const A = buildAlerts();
