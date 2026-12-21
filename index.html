@@ -392,6 +392,13 @@ html{-webkit-text-size-adjust:100%}
 .rm-page{position:relative;flex:none;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .rm-scale{position:absolute;left:0;top:0;transform-origin:0 0;width:1020px;height:1320px}
 @media (max-width:700px){.rp-grid{grid-template-columns:1fr}.rp-dates{flex-wrap:wrap}.rp-card input,.rp-card select,.rp-card textarea{font-size:16px}}
+
+.rp-step{display:flex;align-items:center;gap:10px;margin:14px 0 8px}
+.rp-step button{width:44px;height:44px;border-radius:12px;border:1px solid rgba(var(--gold-rgb),.4);background:#111;color:var(--gold);font-size:24px;font-weight:700;line-height:1}
+.rp-step-l{flex:1;text-align:center;display:flex;flex-direction:column;gap:2px}
+.rp-step-l b{font-size:19px;color:#111}
+.rp-step-l span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#6b6b63}
+.rp-last{background:none;border:none;color:var(--gold);font-size:12.5px;font-weight:700;padding:4px 0;margin-bottom:4px}
 </style></head><body><div id="password-screen" class="screen">
   <canvas id="bg-canvas"></canvas>
   <div class="pw-card" id="pw-card">
@@ -440,6 +447,7 @@ html{-webkit-text-size-adjust:100%}
     <section class="panel" id="panel-snapshot"></section>
     <section class="panel" id="panel-clients"></section>
     <section class="panel" id="panel-profit"></section>
+    <section class="panel" id="panel-reports"></section>
     <div class="foot" id="foot-line"><span id="data-badge"></span></div>
   </div>
 </div>
@@ -448,6 +456,7 @@ html{-webkit-text-size-adjust:100%}
   <button class="tab-btn" data-tab="snapshot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Snapshot</span></button>
   <button class="tab-btn" data-tab="clients"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.5a3 3 0 010 5.5M21 20c0-2.6-1.6-4.8-4-5.6"/></svg><span>Clients</span></button>
   <button class="tab-btn" data-tab="profit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg><span>Profit</span></button>
+  <button class="tab-btn" data-tab="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h7"/></svg>Reports</button>
 </nav>
 <div id="tip"></div>
 
@@ -1872,7 +1881,6 @@ function renderOverview(){
   h += '</div></div>';
 
   h += '<div class="sec">Performance Analysis</div><div class="card"><button class="btn" data-analyze="_biz">Analyze Everything</button><div class="small muted" style="margin-top:8px">Reads every number above and tells you what is working, what is not, and why.</div><div id="an-out-_biz" style="margin-top:14px"></div></div>';
-  h += reportCard();
   document.getElementById('panel-overview').innerHTML = h;
 
   const bar = (id, labels, data, color, fmtFn) => mk(id,{ type:'bar', data:{ labels, datasets:[{ label:'Value', data, backgroundColor:color, borderRadius:6 }] }, options:chartBase({ plugins:{ legend:{ display:false }, datalabels:dl(fmtFn) } }), plugins:[ChartDataLabels] });
@@ -2844,20 +2852,27 @@ async function rptDownload(R, btn){
 }
 
 /* ---------- the card on the Overview ---------- */
-function reportCard(){
+function rptWeekLabel(){ const B = rptBounds(); return rMon(B.cur.start)+' '+B.cur.start.getDate()+' – '+(rMon(B.cur.start)===rMon(B.cur.end)?'':rMon(B.cur.end)+' ')+B.cur.end.getDate()+', '+B.cur.end.getFullYear(); }
+function renderReports(){
   if(!RPT.date) rptDefaults();
   const B = (()=>{ try { return rptBounds(); } catch(e){ return null; } })();
   const seg = (k, lab) => '<button class="'+(RPT.type===k?'on':'')+'" data-rtype="'+k+'">'+lab+'</button>';
-  const dateRow = RPT.type==='weekly' ? '<label>Pick Any Day In The Week<input type="date" id="rp-date" value="'+RPT.date+'"></label>'
-    : RPT.type==='monthly' ? '<label>Month<input type="month" id="rp-month" value="'+RPT.month+'"></label>'
-    : '<label>From<input type="date" id="rp-from" value="'+RPT.from+'"></label><label>To<input type="date" id="rp-to" value="'+RPT.to+'"></label>';
-  return '<div class="sec">Client Reports</div><div class="card rp-card">'
+  let dateRow;
+  if(RPT.type==='weekly') dateRow = '<div class="rp-step"><button data-rstep="-1" aria-label="Previous Week">‹</button><div class="rp-step-l"><b>'+esc(B?rptWeekLabel():'')+'</b><span>Sunday To Saturday</span></div><button data-rstep="1" aria-label="Next Week">›</button></div><button class="rp-last" data-rstep="0">Jump To Last Week</button>';
+  else if(RPT.type==='monthly') dateRow = '<div class="rp-step"><button data-rstep="-1" aria-label="Previous Month">‹</button><div class="rp-step-l"><b>'+esc(B?B.label:'')+'</b><span>Full Calendar Month</span></div><button data-rstep="1" aria-label="Next Month">›</button></div><button class="rp-last" data-rstep="0">Jump To Last Month</button>';
+  else dateRow = '<div class="rp-dates"><label>From<input type="date" id="rp-from" value="'+RPT.from+'"></label><label>To<input type="date" id="rp-to" value="'+RPT.to+'"></label></div>';
+  const note = B ? '<div class="small muted" style="margin:10px 0">Compared with '+esc(rMon(B.prev.start)+' '+B.prev.start.getDate()+' – '+rMon(B.prev.end)+' '+B.prev.end.getDate())+'. Total column is all time since launch.</div>' : '';
+  document.getElementById('panel-reports').innerHTML = '<div class="sec">Client Reports</div><div class="card rp-card">'
     + '<div class="rp-grid"><label>Client<select id="rp-client">'+RPT_CLIENTS.map(x=>'<option value="'+x.id+'"'+(x.id===RPT.cid?' selected':'')+'>'+esc(x.label)+'</option>').join('')+'</select></label>'
-    + '<div class="rp-type"><span class="rp-l">Report Type</span><span class="seg">'+seg('weekly','Weekly')+seg('monthly','Monthly')+seg('custom','General')+'</span></div>'
-    + '<div class="rp-dates">'+dateRow+'</div></div>'
-    + (B ? '<div class="small muted" style="margin:6px 0 10px">Covers '+esc(B.cur.start.toLocaleDateString('en-US',{ month:'short', day:'numeric', year:'numeric' }))+' to '+esc(B.cur.end.toLocaleDateString('en-US',{ month:'short', day:'numeric', year:'numeric' }))+'. Compared with the '+esc(B.kind==='monthly'?'month':'period')+' before it.</div>' : '')
-    + '<label class="rp-notes">Notes<textarea id="rp-notes" rows="4" placeholder="Add anything you want in the report. Start a line with Well:, Improve:, Goal: or Glance: to place it in that section. Lines with no tag are added to the At A Glance paragraph.">'+esc(RPT.notes)+'</textarea></label>'
+    + '<div class="rp-type"><span class="rp-l">Report Type</span><span class="seg">'+seg('weekly','Weekly')+seg('monthly','Monthly')+seg('custom','General')+'</span></div></div>'
+    + dateRow + note
+    + '<label class="rp-notes">Notes<textarea id="rp-notes" rows="5" placeholder="Add anything you want in the report. Start a line with Well:, Improve:, Goal: or Glance: to place it in that section. Lines with no tag are added to the At A Glance paragraph.">'+esc(RPT.notes||'')+'</textarea></label>'
     + '<button class="btn" id="rp-go">Generate Report</button></div>';
+}
+function rptStep(n){
+  if(n===0){ const keep = RPT.notes; rptDefaults(); RPT.notes = keep; return; }
+  if(RPT.type==='weekly'){ const d = rAdd(parseISO(RPT.date), 7*n), t = new Date(); t.setHours(0,0,0,0); if(n>0 && rAdd(d,-d.getDay()+6) > t) return; RPT.date = rIso(d); }
+  else if(RPT.type==='monthly'){ const [y,m] = RPT.month.split('-').map(Number), d = new Date(y,m-1+n,1), t = new Date(); if(n>0 && d > new Date(t.getFullYear(), t.getMonth(), 1)) return; RPT.month = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
 }
 document.addEventListener('change', e=>{
   const t = e.target; if(!t.id || t.id.indexOf('rp-')!==0) return;
@@ -2866,6 +2881,7 @@ document.addEventListener('change', e=>{
   RPT.notes = (document.getElementById('rp-notes')||{}).value || RPT.notes; renderAll();
 });
 document.addEventListener('click', e=>{
+  const st = e.target.closest('[data-rstep]'); if(st){ RPT.notes = (document.getElementById('rp-notes')||{}).value || RPT.notes; rptStep(Number(st.dataset.rstep)); renderAll(); return; }
   const b = e.target.closest('[data-rtype]'); if(b){ RPT.notes = (document.getElementById('rp-notes')||{}).value || RPT.notes; RPT.type = b.dataset.rtype; renderAll(); return; }
   if(e.target.id==='rp-go'){ RPT.notes = document.getElementById('rp-notes').value; rptOpen(); }
 });
@@ -2965,9 +2981,9 @@ function renderSetup(){
 /* ==================================================================
    APP: screens, tabs, ranges, events
 ================================================================== */
-const TABS = [['overview','Overview'],['snapshot','Client Snapshot'],['clients','Client Dashboards'],['profit','Profitability']];
+const TABS = [['overview','Overview'],['snapshot','Client Snapshot'],['clients','Client Dashboards'],['profit','Profitability'],['reports','Reports']];
 let ACTIVE = 'overview';
-const RENDER = { overview:renderOverview, snapshot:renderSnapshot, clients:renderClients, profit:renderProfit };
+const RENDER = { overview:renderOverview, snapshot:renderSnapshot, clients:renderClients, profit:renderProfit, reports:renderReports };
 const RANGES = [[7,'7 Days'],[14,'14 Days'],[30,'30 Days'],[90,'90 Days'],['mtd','Month To Date'],['all','All Time'],['custom','Custom']];
 
 /* Phone view: short tables become stacked cards, wide tables swipe sideways with the first column pinned. */
