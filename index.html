@@ -2571,6 +2571,27 @@ function rptNotes(txt){
   });
   return out;
 }
+/* Shortens what he types so it fits its box: keeps the sentences with numbers and key words, then trims at a natural break. */
+function rptShort(txt, max){
+  let t = String(txt||'').replace(/\s+/g,' ').trim();
+  t = t.replace(/\b(basically|actually|honestly|really|just|kind of|sort of|you know|i think|i guess)\b[, ]*/ig,'').replace(/\s{2,}/g,' ').trim();
+  if(t.length<=max) return t;
+  const sents = t.match(/[^.!?]+[.!?]*/g).map(s=>s.trim()).filter(Boolean);
+  if(sents.length>1){
+    const score = s => (/[\d$%]/.test(s)?3:0) + (/\b(goal|lead|leads|cost|spend|campaign|sales|clients?|customers?|turned|moved|launched|paused|tested)\b/i.test(s)?2:0) + (/\b(now|next|this week|going forward)\b/i.test(s)?1:0);
+    const keep = sents.map((s,i)=>({s,i,sc:score(s)-i*.01})).sort((a,b)=>b.sc-a.sc);
+    const pick = []; let n = 0;
+    for(const k of keep){ if(n + k.s.length + 1 <= max){ pick.push(k); n += k.s.length + 1; } }
+    if(pick.length){ pick.sort((a,b)=>a.i-b.i); return pick.map(k=>k.s).join(' '); }
+  }
+  const cut = t.slice(0, max); const br = Math.max(cut.lastIndexOf(', '), cut.lastIndexOf('; '), cut.lastIndexOf(' and '), cut.lastIndexOf(' but '), cut.lastIndexOf(' so '));
+  const base = (br > max*.4 ? cut.slice(0, br) : cut.replace(/\s+\S*$/,'')).replace(/[,;:\s]+$/,'');
+  return base + '.';
+}
+function rptAutoFit(root){
+  root.querySelectorAll('.R').forEach(R=>{ let k = 1, n = 0; R.style.setProperty('--rs', 1);
+    while(R.scrollHeight > R.clientHeight + 1 && n++ < 10){ k -= .04; R.style.setProperty('--rs', k.toFixed(2)); } });
+}
 const rCap = s => s ? s.charAt(0).toUpperCase()+s.slice(1) : s;
 const rEnd = s => /[.!?]$/.test(s) ? s : s+'.';
 
@@ -2673,7 +2694,11 @@ function rptPage(c, spec, B, notes){
   let glance = 'We spent '+rU(spendMain)+' and brought in '+rI(results)+' '+word.toLowerCase()+(cpr!=null?' at '+rU(cpr)+' each':'')+'.'+cmp(results,nPrev);
   if(topC && camps.filter(r=>r.spend>0).length>1) glance += ' '+rShort(topC.name)+' led with '+campKindRes(topC)+' '+campWord(topC).toLowerCase()+'.';
   if(shop && sCur.roas) glance += ' Every ad dollar returned '+fmt.usd(sCur.roas,2)+' in sales.';
-  if(nt.glance.length) glance += ' '+nt.glance.map(rEnd).join(' ');
+  if(nt.glance.length){
+    const have = glance.toLowerCase(), words = s => (s.toLowerCase().match(/[a-z0-9$%.]{4,}/g)||[]);
+    const fresh = nt.glance.join(' ').match(/[^.!?]+[.!?]*/g).map(s=>s.trim()).filter(s=>{ const w = words(s); return w.length && w.filter(x=>have.indexOf(x)>=0).length/w.length < .6; }).join(' ');
+    if(fresh) glance += ' '+rEnd(rptShort(fresh, 200));
+  }
 
   const goalCost = shop ? (g.cpp||g.cpl) : g.cpl;
   const well = [];
@@ -2689,9 +2714,9 @@ function rptPage(c, spec, B, notes){
   if(tot.freq!=null && tot.freq>2.5) improve.push('Frequency is '+fmt.dec(tot.freq,1)+', so audiences are seeing the ads often and fresh creative is next.');
   if(shop || mixed){ const S = rptAggFunnel(c, acct, shop?null:'sales', B.cur); if(S.atc>0 && S.chk/S.atc < .5) improve.push('Only '+Math.round(S.chk/S.atc*100)+'% of carts reach checkout, so we are looking at what slows buyers down.'); }
   ['We will keep testing new creative and audiences to lower the cost of each result.','We are watching delivery daily so spend stays on the best performers.','We will review the weakest ads each week and replace them.'].forEach(x=>{ if(improve.length<3) improve.push(x); });
-  const wellFinal = (nt.well.concat(well)).slice(0,3).map(rEnd), improveFinal = nt.improve.concat(improve).slice(0,3).map(rEnd);
+  const wellFinal = (nt.well.map(x=>rptShort(x,95)).concat(well)).slice(0,3).map(rEnd), improveFinal = nt.improve.map(x=>rptShort(x,95)).concat(improve).slice(0,3).map(rEnd);
   while(wellFinal.length<3) wellFinal.push('Delivery stayed steady through the period.');
-  const goal = nt.goal[0] ? rEnd(nt.goal[0]) : (shop ? 'Hold cost per purchase near '+(goalCost?rU(goalCost):'our current level')+' while growing purchase volume.' : 'Keep cost per lead '+(goalCost?'at or under '+rU(goalCost):'steady')+' while lifting the number of qualified leads.');
+  const goal = nt.goal[0] ? rEnd(rptShort(nt.goal[0],110)) : (shop ? 'Hold cost per purchase near '+(goalCost?rU(goalCost):'our current level')+' while growing purchase volume.' : 'Keep cost per lead '+(goalCost?'at or under '+rU(goalCost):'steady')+' while lifting the number of qualified leads.');
 
   return { c, spec, pal:RPT_PAL[clients.pal||'tbc'], logo:RPT_LOGOS[spec.logo||clients.logo], period:B.label,
     tagline: B.kind==='monthly' ? 'Monthly Performance Report' : (B.kind==='weekly' ? 'Weekly Performance Report' : 'Performance Report'),
@@ -2734,7 +2759,7 @@ function rptCSS(){
   .rpt .sl tr.top td{border-top:1px solid;padding-top:8px}
   .rpt .rt{font-size:21px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;margin-bottom:7px}
   .rpt .rt.sub{font-size:19px;margin-top:12px;margin-bottom:4px}
-  .rpt .rb{font-size:17px;line-height:1.38;color:#33333B}
+  .rpt .rb{font-size:calc(17px*var(--rs,1));line-height:1.38;color:#33333B}
   .rpt .ft td{font-size:16.5px;padding:6px 8px;border-bottom:1px solid #EDEDE4;color:#33333B}
   .rpt .ft td.n{text-align:right;font-weight:700}
   .rpt .ft tr:first-child td{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:#8A8A80;border-bottom:2px solid;padding-bottom:7px}
@@ -2742,11 +2767,11 @@ function rptCSS(){
   .rpt .step{font-size:13.5px;line-height:1.35;color:#33333B;margin-bottom:3px}
   .rpt .step span{color:#6B6B60}
   .rpt ul{list-style:none}
-  .rpt li{position:relative;padding:4px 0 4px 32px;font-size:16.5px;line-height:1.32;color:#2B2B2B}
+  .rpt li{position:relative;padding:4px 0 4px 32px;font-size:calc(16.5px*var(--rs,1));line-height:1.32;color:#2B2B2B}
   .rpt li i{position:absolute;left:0;top:7px;width:19px;height:19px;border-radius:50%;color:#fff;text-align:center;line-height:19px;font-size:11px;font-weight:800;font-style:normal}
   .rpt .goal{padding:8px 14px;border-radius:4px;margin-top:8px;border-left:5px solid}
   .rpt .goal .gl{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px}
-  .rpt .goal .gt{font-size:16px;line-height:1.35;color:#33333B}
+  .rpt .goal .gt{font-size:calc(16px*var(--rs,1));line-height:1.35;color:#33333B}
   .rpt .foot{height:64px;flex:none}
   .rpt .foot table{height:100%}
   .rpt .foot td{text-align:center;vertical-align:middle;font-size:14px;color:#DCE3F7;border-right:1px solid;white-space:nowrap;padding:0 14px}
@@ -2824,7 +2849,7 @@ function rptOpen(){
   const body = m.querySelector('#rm-body');
   R.html.forEach(h=>{ const w = document.createElement('div'); w.className = 'rm-page'; w.innerHTML = '<div class="rm-scale">'+h+'</div>'; body.appendChild(w); });
   const fit = () => { const avail = Math.min(body.clientWidth-24, 1020); const s = avail/1020; body.querySelectorAll('.rm-page').forEach(w=>{ w.style.width = (1020*s)+'px'; w.style.height = (1320*s)+'px'; w.firstChild.style.transform = 'scale('+s+')'; }); };
-  fit(); window.addEventListener('resize', fit);
+  fit(); rptAutoFit(body); window.addEventListener('resize', fit);
   m.querySelector('#rm-x').onclick = () => { m.remove(); window.removeEventListener('resize', fit); };
   m.querySelector('#rm-dl').onclick = () => rptDownload(R, m.querySelector('#rm-dl'));
 }
@@ -2837,7 +2862,7 @@ async function rptDownload(R, btn){
     if(document.fonts && document.fonts.ready) await document.fonts.ready;
     const stage = document.createElement('div'); stage.style.cssText = 'position:fixed;left:-20000px;top:0;width:1020px';
     stage.innerHTML = '<style>'+rptCSS()+'</style>'+R.html.map(h=>'<div class="pg" style="width:1020px;height:1320px">'+h+'</div>').join('');
-    document.body.appendChild(stage);
+    document.body.appendChild(stage); rptAutoFit(stage);
     const doc = new window.jspdf.jsPDF({ unit:'pt', format:'letter', compress:true });
     const pgs = [...stage.querySelectorAll('.pg')];
     for(let i=0;i<pgs.length;i++){
@@ -3058,7 +3083,10 @@ function startLoading(){
   const ring = document.getElementById('ring-progress'), pct = document.getElementById('load-pct'), txt = document.getElementById('load-text');
   const steps = ['Opening Command Center','Reading Client Data','Scoring Performance','Building Dashboards'];
   let p = 0; const dataP = loadData(); let done = false; const fontsP = (document.fonts && document.fonts.ready) ? document.fonts.ready.catch(()=>{}) : Promise.resolve(); Promise.all([dataP, Promise.race([fontsP, new Promise(r=>setTimeout(r,1500))])]).then(()=>done=true);
-  const iv = setInterval(()=>{ p += done ? 6 : Math.max(.4, (88-p)*.05); if(!done && p>92) p=92; if(p>100) p=100; ring.style.strokeDashoffset = 565.5*(1-p/100); pct.textContent = Math.round(p)+'%'; txt.textContent = steps[Math.min(3,Math.floor(p/26))];
+  let T = 2600; try { T = Math.min(4500, Math.max(1500, Number(localStorage.getItem('zkc_lt')) || 2600)); } catch(e){}
+  const t0 = Date.now();
+  dataP.finally(()=>{ try { localStorage.setItem('zkc_lt', String(Date.now()-t0)); } catch(e){} });
+  const iv = setInterval(()=>{ const el = Math.min(1, (Date.now()-t0)/T), eased = el<.5 ? 2*el*el : 1-Math.pow(-2*el+2,2)/2, want = eased*96; p = done ? Math.min(100, p + Math.max(1.4, (100-p)*.2)) : Math.max(p, want); if(p>100) p=100; ring.style.strokeDashoffset = 565.5*(1-p/100); pct.textContent = Math.round(p)+'%'; txt.textContent = steps[Math.min(3,Math.floor(p/26))];
     if(p>=100){ clearInterval(iv); document.getElementById('dashboard').classList.add('show'); try{ buildChrome(); renderAll(); } catch(err){ console.error(err); const bn = document.createElement('div'); bn.style.cssText='background:#D6453D;color:#fff;padding:12px 18px;font:600 13px Montserrat,sans-serif;position:sticky;top:0;z-index:9999'; bn.textContent='Something Failed While Drawing This Page: '+(err && err.message || err); document.getElementById('dashboard').prepend(bn); } ls.classList.add('hidden'); setInterval(async()=>{ if(CONFIG.data.sheetId){ await loadData(); renderAll(); } }, CONFIG.data.refreshMinutes*60000); } }, 30);
 }
 function tryPw(){ const v = document.getElementById('pw-input').value.trim(); if(v.toLowerCase()===CONFIG.brand.access.toLowerCase()){ sessionStorage && 0; startLoading(); } else { document.getElementById('pw-error').classList.add('show'); document.getElementById('pw-card').classList.add('shake'); setTimeout(()=>document.getElementById('pw-card').classList.remove('shake'),500); } }
