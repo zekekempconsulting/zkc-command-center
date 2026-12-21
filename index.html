@@ -399,6 +399,11 @@ html{-webkit-text-size-adjust:100%}
 .rp-step-l b{font-size:19px;color:#111}
 .rp-step-l span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#6b6b63}
 .rp-last{background:none;border:none;color:var(--gold);font-size:12.5px;font-weight:700;padding:4px 0;margin-bottom:4px}
+
+.rp-accts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:14px 0 4px}
+.rp-chk{display:inline-flex;align-items:center;gap:9px;padding:10px 16px;border:1px solid rgba(var(--gold-rgb),.45);border-radius:12px;background:#111;color:var(--gold);font-weight:700;font-size:13.5px;cursor:pointer;min-height:44px}
+.rp-chk input{width:18px;height:18px;accent-color:#D4A53A}
+.rp-chk span{color:var(--gold);font-size:13.5px;letter-spacing:.02em;text-transform:none}
 </style></head><body><div id="password-screen" class="screen">
   <canvas id="bg-canvas"></canvas>
   <div class="pw-card" id="pw-card">
@@ -2512,7 +2517,7 @@ const RPT_CLIENTS = [
   { id:'phx', label:'Phoenix Performance Solutions', pal:'phx', logo:'phx', saleOne:'Customer', saleMany:'Customers', link:'zekekempconsulting.github.io/phoenix' },
   { id:'tbc', label:'The Boutique COO (Lemoine + Monkee\'s)', pal:'tbc', multi:[{ acct:'Lemoine', name:'Lemoine', logo:'lemoine', kind:'shop' }, { acct:"Monkee's of Somerset Hills", name:"Monkee's of Somerset Hills", logo:'monkee', kind:'mixed' }], link:'zkconsults.com' }
 ];
-const RPT = { cid:'c2c', type:'weekly', date:null, from:null, to:null, notes:'' };
+const RPT = { cid:'c2c', type:'weekly', date:null, from:null, to:null, notes:'', off:{} };
 
 /* ---------- dates ---------- */
 const rIso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -2744,8 +2749,8 @@ function rptCSS(){
   .rpt .hl{font-size:13px;text-transform:uppercase;letter-spacing:.8px;margin-top:9px}
   .rpt .body{flex:1;display:flex;flex-direction:column;min-height:0}
   .rpt .row{display:flex;flex:1 1 0;min-height:0;overflow:hidden}
-  .rpt .L{width:37%;padding:14px 38px;display:flex;flex-direction:column;justify-content:center}
-  .rpt .R{width:63%;padding:12px 56px 12px 60px;display:flex;flex-direction:column;justify-content:center;background:#fff}
+  .rpt .L{width:37%;padding:24px 38px 18px;display:flex;flex-direction:column;justify-content:center}
+  .rpt .R{width:63%;padding:30px 56px 22px 60px;display:flex;flex-direction:column;justify-content:center;background:#fff}
   .rpt .bt{font-size:18px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;margin-bottom:11px;padding-bottom:8px;white-space:nowrap;border-bottom:2px solid}
   .rpt .trend{font-size:16.5px}.rpt .trend th{font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;font-weight:700;text-align:right;padding:0 0 8px 14px;border-bottom:2px solid;white-space:nowrap}
   .rpt .trend th:first-child,.rpt .trend td:first-child{text-align:left;padding-left:0}
@@ -2835,9 +2840,10 @@ function rptHTML(P){
 /* ---------- build, preview, download ---------- */
 function rptBuild(){
   const rc = RPT_CLIENTS.find(x=>x.id===RPT.cid), c = DATA.clients.find(x=>x.id===RPT.cid), B = rptBounds(), nt = RPT.notes;
-  const specs = rc.multi ? rc.multi : [{}];
+  let specs = rc.multi ? rc.multi.filter(s=>!RPT.off[s.acct]) : [{}];
+  if(!specs.length) throw new Error('Pick at least one account to report on.');
   const pages = specs.map(sp=>rptPage(c, Object.assign({ rp:rc }, sp), B, nt));
-  const company = rc.id==='tbc' ? 'The Boutique COO' : (rc.id==='c2c' ? 'C2C' : 'Phoenix');
+  const company = rc.id==='tbc' ? (specs.length===1 ? specs[0].name : 'The Boutique COO') : (rc.id==='c2c' ? 'C2C' : 'Phoenix');
   return { html: pages.map(rptHTML), file: company+' - '+B.file+'.pdf', pages };
 }
 function rptOpen(){
@@ -2880,6 +2886,7 @@ async function rptDownload(R, btn){
 function rptWeekLabel(){ const B = rptBounds(); return rMon(B.cur.start)+' '+B.cur.start.getDate()+' – '+(rMon(B.cur.start)===rMon(B.cur.end)?'':rMon(B.cur.end)+' ')+B.cur.end.getDate()+', '+B.cur.end.getFullYear(); }
 function renderReports(){
   if(!RPT.date) rptDefaults();
+  const rc = RPT_CLIENTS.find(x=>x.id===RPT.cid);
   const B = (()=>{ try { return rptBounds(); } catch(e){ return null; } })();
   const seg = (k, lab) => '<button class="'+(RPT.type===k?'on':'')+'" data-rtype="'+k+'">'+lab+'</button>';
   let dateRow;
@@ -2890,6 +2897,7 @@ function renderReports(){
   document.getElementById('panel-reports').innerHTML = '<div class="sec">Client Reports</div><div class="card rp-card">'
     + '<div class="rp-grid"><label>Client<select id="rp-client">'+RPT_CLIENTS.map(x=>'<option value="'+x.id+'"'+(x.id===RPT.cid?' selected':'')+'>'+esc(x.label)+'</option>').join('')+'</select></label>'
     + '<div class="rp-type"><span class="rp-l">Report Type</span><span class="seg">'+seg('weekly','Weekly')+seg('monthly','Monthly')+seg('custom','General')+'</span></div></div>'
+    + (rc.multi ? '<div class="rp-accts"><span class="rp-l">Include In Report</span>'+rc.multi.map(s=>'<label class="rp-chk"><input type="checkbox" data-racct="'+esc(s.acct)+'"'+(RPT.off[s.acct]?'':' checked')+'><span>'+esc(s.name)+'</span></label>').join('')+'</div>' : '')
     + dateRow + note
     + '<label class="rp-notes">Notes<textarea id="rp-notes" rows="5" placeholder="Add anything you want in the report. Start a line with Well:, Improve:, Goal: or Glance: to place it in that section. Lines with no tag are added to the At A Glance paragraph.">'+esc(RPT.notes||'')+'</textarea></label>'
     + '<button class="btn" id="rp-go">Generate Report</button></div>';
@@ -2900,7 +2908,8 @@ function rptStep(n){
   else if(RPT.type==='monthly'){ const [y,m] = RPT.month.split('-').map(Number), d = new Date(y,m-1+n,1), t = new Date(); if(n>0 && d > new Date(t.getFullYear(), t.getMonth(), 1)) return; RPT.month = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
 }
 document.addEventListener('change', e=>{
-  const t = e.target; if(!t.id || t.id.indexOf('rp-')!==0) return;
+  const t = e.target;
+  if(t.dataset && t.dataset.racct){ const rc = RPT_CLIENTS.find(x=>x.id===RPT.cid); const on = rc.multi.filter(s=>!RPT.off[s.acct]); if(!t.checked && on.length<=1 && !RPT.off[t.dataset.racct]){ t.checked = true; return; } RPT.off[t.dataset.racct] = !t.checked; RPT.notes = (document.getElementById('rp-notes')||{}).value || RPT.notes; return; } if(!t.id || t.id.indexOf('rp-')!==0) return;
   if(t.id==='rp-client') RPT.cid = t.value; else if(t.id==='rp-date') RPT.date = t.value; else if(t.id==='rp-month') RPT.month = t.value;
   else if(t.id==='rp-from') RPT.from = t.value; else if(t.id==='rp-to') RPT.to = t.value; else if(t.id==='rp-notes'){ RPT.notes = t.value; return; }
   RPT.notes = (document.getElementById('rp-notes')||{}).value || RPT.notes; renderAll();
