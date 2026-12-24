@@ -564,7 +564,7 @@ const SAMPLE_CLIENTS = [
     services: ['Meta Ads (2 Campaigns)', '2 Landing Pages', 'Creative Development', 'KPI Dashboard', 'Weekly + Monthly Reports'],
     accounts: [{ platform: 'Meta', name: 'Visionary Solutions LLC' }],
     goals: { cpl: 15, leadsPerWeek: 30, qualifiedPct: 40, pageCvr: null, clickLead: 15, cpaCeiling: 488, budgetDay: 42 }, budgetSchedule: [{ from:'2026-09-07', perDay:28 }, { from:'2026-12-18', perDay:42 }], customerValue: 149,
-    tracks: ['qualified','salesReady','customers','revenue','pages','clarity'], saleOne: 'Client', saleMany: 'Clients', stageTracked: 4, softwareMonthly: 0, directCostPct: 3.4, overheadMonthly: 5185,
+    tracks: ['qualified','salesReady','customers','revenue','pages','clarity'], saleOne: 'Client', saleMany: 'Clients', stageTracked: 4, softwareMonthly: 0, directCostPct: 3.4, overheadMonthly: 259, /* 5% allocated share of $5,185 company overhead, same basis as the September P&L */
     profitNote: 'Funding revenue (the 10% fee) is not tracked yet, so profit runs low until it is.',
     topCards: ['Ad Spend','Leads','Cost Per Lead','Qualified Leads','Sales-Ready Leads','Clients Won','Cost Per Client','Revenue Generated','Net Profit','Hours Used'],
     offer: { sells:'Business funding program ($30K to $250K) with a funding team working the client\'s file', goal:'Form submission on the landing page, then a booked funding call', price:'$149 a month, plus about 10% of funding secured', elements:{
@@ -615,7 +615,7 @@ const SAMPLE_CLIENTS = [
     accounts: [{ platform: 'Meta', name: 'Lemoine' }, { platform: 'Meta', name: 'Monkee\'s of Somerset Hills' }],
     noBlend: true,
     goals: { cpl: null, leadsPerWeek: null, qualifiedPct: null, pageCvr: null, budgetDay: null },
-    goalsByAccount: { 'Lemoine': { cpaCeiling: 27, budgetDay: 100 }, 'Monkee\'s of Somerset Hills': { cpl: 15, budgetDay: 200 } },
+    goalsByAccount: { 'Lemoine': { cpaCeiling: 27, budgetDay: null }, 'Monkee\'s of Somerset Hills': { cpl: 15, budgetDay: 200 } },
     budgetScheduleByAccount: { 'Monkee\'s of Somerset Hills': [{ from:'2026-11-01', perDay:50 }, { from:'2026-12-16', perDay:200 }] },
     websiteByAccount: { 'Monkee\'s of Somerset Hills': 'monkeesofsomersethills.com' },
     customerValue: null, tracks: ['customers','revenue'], saleOne: 'Purchase', saleMany: 'Purchases', stageTracked: 1, softwareMonthly: null, directCostPct: null, overheadMonthly: null,
@@ -751,7 +751,7 @@ function buildSample(){
 
   expenses.push({ date: iso(addDays(today,-20)), category:'Software & Tools', amount:180, note:'Sample' });
 
-  const SAMPLE_COSTS = { c2c:{ softwareMonthly:0, directCostPct:3.4, overheadMonthly:5185 }, phx:{ softwareMonthly:80 } };
+  const SAMPLE_COSTS = { c2c:{ softwareMonthly:0, directCostPct:3.4, overheadMonthly:259 }, phx:{ softwareMonthly:80 } };
   const clients = SAMPLE_CLIENTS.map(c=>Object.assign({}, c, SAMPLE_COSTS[c.id]||{}));
   const extra = buildExtraSample(campaigns, pages, rnd, today);
   return { clients, campaigns, ...extra, ads, pages, hours, payments, expenses, loadedAt: new Date() };
@@ -1269,13 +1269,14 @@ function scoreClient(cid, range = RANGE){
 ================================================================== */
 function buildAlerts(range = RANGE){
   const A = []; const B = CONFIG.benchmarks; const b = rangeBounds(range);
-  const push = (sev, c, title, detail, action) => A.push({ sev, client:c.id, name:c.name, title, detail, action });
+  let curA = null;
+  const push = (sev, c, title, detail, action) => A.push({ sev, client:c.id, acct:curA, name:c.name, title, detail, action });
   DATA.clients.filter(c=>c.status==='Active').forEach(c0=>{
    /* Clients with separate ad accounts (The Boutique COO) are checked one account at a time. */
    const accts = (c0.noBlend && c0.accounts && c0.accounts.length>1) ? c0.accounts.map(a=>a.name) : [null];
    accts.forEach(acct=>{
     const c = acct ? Object.assign({}, c0, { name:c0.name+' ('+acct+')' }) : c0;
-    AF = acct ? { cid:c0.id, acct } : null;
+    AF = acct ? { cid:c0.id, acct } : null; curA = acct;
     try {
     if(isAdClient(c)){
       const s = scoreClient(c.id, range);
@@ -2177,7 +2178,7 @@ function renderClientDetail(c){
   if(pays.length) h += '<div class="tbl-wrap" style="margin-top:14px"><table class="tbl"><thead><tr><th>Date Paid</th><th>Type</th><th class="num">Amount</th><th>Status</th><th>Expected</th></tr></thead><tbody>'+pays.map(p=>'<tr><td>'+fmt.date(p.date)+'</td><td>'+esc(p.type)+' '+esc(p.invoice)+'</td><td class="num">'+fmt.usd(p.amount)+'</td><td><span class="flag '+(p.status==='Paid'?'good':p.status==='Overdue'?'poor':'info')+'">'+esc(p.status)+'</span></td><td>'+(p.expected?fmt.date(p.expected):'—')+'</td></tr>').join('')+'</tbody></table></div>';
 
   /* next actions */
-  const A = buildAlerts().filter(x=>x.client===c.id);
+  const A = buildAlerts().filter(x=>x.client===c.id && (!ACCT || !x.acct || x.acct===ACCT));
   h += '<div class="sec" id="cd-summary">Summary <span class="hint">Start here</span></div><div class="card"><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:14px">'+tierBadge(s,true)+'<div class="small muted" style="max-width:640px">'+esc(s.holdBack&&s.holdBack[0] ? 'Biggest gap: '+s.holdBack[0].label+'. '+s.holdBack[0].why : (s.reason||s.tier.desc))+'</div></div><div class="kpi-label" style="margin-bottom:8px">What To Do Next</div>';
   if(!A.length) h += '<div class="empty-state">Nothing flagged. Keep the weekly routine going and document what is working.</div>';
   else h += moreList(A.map(x=>'<li><span class="sev '+x.sev+'" style="display:inline-block"></span><b>'+esc(x.title)+'.</b> '+esc(x.detail)+' <span class="muted">'+esc(x.action)+'</span></li>'), 3, 'ul');
