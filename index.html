@@ -563,7 +563,7 @@ const SAMPLE_CLIENTS = [
     billing: { model: 'retainer+hours', fee: 1000, includedHours: 15, blockHours: 1, blockPrice: 50, cap: 1500, hourlyRate: 0 },
     services: ['Meta Ads (2 Campaigns)', '2 Landing Pages', 'Creative Development', 'KPI Dashboard', 'Weekly + Monthly Reports'],
     accounts: [{ platform: 'Meta', name: 'Visionary Solutions LLC' }],
-    goals: { cpl: 15, leadsPerWeek: 30, qualifiedPct: 40, pageCvr: null, clickLead: 15, cpaCeiling: 488, budgetDay: 70 }, customerValue: 149,
+    goals: { cpl: 15, leadsPerWeek: 30, qualifiedPct: 40, pageCvr: null, clickLead: 15, cpaCeiling: 488, budgetDay: 42 }, budgetSchedule: [{ from:'2026-09-07', perDay:28 }, { from:'2026-12-18', perDay:42 }], customerValue: 149,
     tracks: ['qualified','salesReady','customers','revenue','pages','clarity'], saleOne: 'Client', saleMany: 'Clients', stageTracked: 4, softwareMonthly: 0, directCostPct: 3.4, overheadMonthly: 5185,
     profitNote: 'Funding revenue (the 10% fee) is not tracked yet, so profit runs low until it is.',
     topCards: ['Ad Spend','Leads','Cost Per Lead','Qualified Leads','Sales-Ready Leads','Clients Won','Cost Per Client','Revenue Generated','Net Profit','Hours Used'],
@@ -584,12 +584,12 @@ const SAMPLE_CLIENTS = [
     id: 'phx', name: 'Phoenix Performance Solutions', legal: 'Phoenix Performance Solutions', type: 'ZKC Client', status: 'Active',
     industry: 'Custom Team Uniforms', industryKey: null,
     owner: 'Tyler Strong', ownerRole: 'CEO / Founder',
-    website: 'getphoenixgear.com', channel: 'Slack (Tyler\'s Workspace, #creatives)', dashboardUrl: '',
+    website: 'getphoenixgear.com', channel: 'Slack (Tyler\'s Workspace, #creatives)', dashboardUrl: 'zekekempconsulting.github.io/phoenix/',
     since: '2026-10-07', agreementStart: '2026-10-07', termMonths: null, termText: '90 Days, Then Month To Month', endText: 'Continues Month To Month After Jan 5, 2027', reviewDate: '2027-01-05',
     billing: { model: 'retainer', fee: 2000, includedHours: 0, blockHours: 0, blockPrice: 0, cap: 0, hourlyRate: 0 },
-    services: ['Meta Ads', 'Organic Social System', 'Reporting (Weekly + Monthly)', 'Independent Contractor Marketing Consultant'],
+    services: ['Meta Ads (With Landing Page)', 'AI Automation (Spring Kickoff Instant Follow-Up)', 'Reporting Dashboard (KPIs)', 'Weekly + Monthly Reports'],
     accounts: [{ platform: 'Meta', name: 'Phoenix Ad Account' }],
-    goals: { cpl: 45, leadsPerWeek: 4, qualifiedPct: 40, pageCvr: 6, budgetDay: 28 },
+    goals: { cpl: 45, leadsPerWeek: 6, qualifiedPct: 40, pageCvr: 6, budgetDay: 42 }, budgetSchedule: [{ from:'2026-10-07', perDay:28 }, { from:'2026-12-21', perDay:42 }],
     customerValue: null, tracks: ['clarity'], saleOne: 'Customer', saleMany: 'Customers', stageTracked: 2, softwareMonthly: null, directCostPct: null, overheadMonthly: null,
     offer: { sells:'Custom uniforms and team gear (basketball, baseball, softball)', goal:'Coach submits the landing page form for a free custom mockup and quote', price:'Quote based, one time per order. No prices shown. 10 uniform minimum. Free coach item with 10 or more sets.', elements:{
       price:{ status:'no', note:'No prices on the landing page or in the ads. Quote only.' },
@@ -1147,13 +1147,18 @@ function scoreClient(cid, range = RANGE){
   const add = f => { f.status = statusOf(f.score); F.push(f); };
 
   /* 1. Cost per lead vs goal (shops are judged on purchases instead, see 1b) */
+  if(a.cpl==null && !a.leads && !isShopView(c) && a.spend>0 && g.cpl!=null && a.spend>=2*g.cpl){
+    add({ key:'cpl', label:'Cost Per Lead', weight:25, score:0, ratio:9, value:'No Leads', target:'Target '+fmt.usd2(g.cpl)+' (Your Goal)', learn:'cpl',
+      why:fmt.usd(a.spend)+' spent with 0 leads. That is more than 2x the '+fmt.usd2(g.cpl)+' goal cost per lead.',
+      aim:'Check tracking first (Meta leads vs form submissions), then the offer, page and audience.' });
+  }
   if(a.cpl!=null && !isShopView(c)){
     let tgt = g.cpl, src = 'Your Goal';
     if(tgt==null && base.cpl!=null && range!=='all'){ tgt = base.cpl; src = 'Own All-Time Baseline'; }
     if(tgt==null){ tgt = bench.cpl; src = bench.exact ? 'Industry Median' : 'All-Industry Median'; }
     const r = a.cpl / tgt;
     const s = r<=.8?100 : r<=1?85 : r<=1.25?65 : r<=1.6?40 : 15;
-    add({ key:'cpl', label:'Cost Per Lead', weight:25, score:s, value:fmt.usd2(a.cpl), target:'Target '+fmt.usd2(tgt)+' ('+src+')', learn:'cpl',
+    add({ key:'cpl', label:'Cost Per Lead', weight:25, score:s, ratio:r, value:fmt.usd2(a.cpl), target:'Target '+fmt.usd2(tgt)+' ('+src+')', learn:'cpl',
       why:'Cost per lead is '+fmt.usd2(a.cpl)+' against '+fmt.usd2(tgt)+' ('+r.toFixed(2)+'x the target).',
       aim:'Aim for '+fmt.usd2(tgt*0.8)+' or lower to score 100, and no higher than '+fmt.usd2(tgt)+' to stay at 85+.' });
   }
@@ -1171,7 +1176,7 @@ function scoreClient(cid, range = RANGE){
     if(gl!=null){
       const exp = gl*weeks, r = a.leads/exp;
       const s = r>=1?100 : r>=.85?85 : r>=.7?65 : r>=.5?40 : 15;
-      add({ key:'vol', label:'Lead Volume', weight:20, score:s, value:fmt.int(a.leads)+' leads', target:'Pace '+fmt.int(exp)+' ('+gl+' per week)', learn:'leads',
+      add({ key:'vol', label:'Lead Volume', weight:20, score:s, ratio:r, value:fmt.int(a.leads)+' leads', target:'Pace '+fmt.int(exp)+' ('+gl+' per week)', learn:'leads',
         why:fmt.int(a.leads)+' leads against '+fmt.int(exp)+' expected for this range ('+Math.round(r*100)+'% of pace).',
         aim:'Aim for '+gl+' leads per week. Under 70% of pace usually means budget, audience or creative needs work.' });
     } }
@@ -1188,7 +1193,7 @@ function scoreClient(cid, range = RANGE){
   { const last7 = aggCamp(rowsFor('campaigns',cid,{start:addDays(TODAY,-7),end:addDays(TODAY,-1)}));
     const fq = last7.freq || a.freq;
     if(fq!=null){
-      const s = fq<=2?100 : fq<=B.frequencyWatch?85 : fq<=3?62 : fq<=B.frequencySwap?45 : 20;
+      let s = fq<=2?100 : fq<=B.frequencyWatch?85 : fq<=3?62 : fq<=B.frequencySwap?45 : 20; if(a.leads===0 && a.spend>0 && !isShopView(c)) s = Math.min(s,40);
       add({ key:'freq', label:'Frequency / Creative Fatigue', weight:10, score:s, value:fmt.dec(fq,2), target:'Swap creative at '+B.frequencySwap, learn:'frequency',
         why:'People saw the ads '+fmt.dec(fq,2)+' times on average over the last 7 days.',
         aim:'Keep frequency under '+B.frequencyWatch+'. At '+B.frequencySwap+'+ the creative is likely tired, so have the next version ready.' });
@@ -1206,10 +1211,11 @@ function scoreClient(cid, range = RANGE){
   /* 6. CTR vs starter benchmark */
   if(a.ctr!=null && isAdClient(c) && rows.some(r=>r.platform==='Meta')){
     const metaRows = rows.filter(r=>r.platform==='Meta'); const m = aggCamp(metaRows);
-    if(m.ctr!=null){ const r = m.ctr / B.ctrStarter; const s = r>=1.1?100 : r>=.9?85 : r>=.65?60 : 35;
-      add({ key:'ctr', label:'Click-Through Rate', weight:5, score:s, value:fmt.pct(m.ctr,2), target:'Starter '+fmt.pct(B.ctrStarter,1), learn:'ctr',
-        why:'Meta CTR is '+fmt.pct(m.ctr,2)+' against a '+fmt.pct(B.ctrStarter,1)+' starter benchmark.',
-        aim:'Aim for '+fmt.pct(B.ctrStarter,1)+' or better. Below 1% usually points to a weak hook or the wrong audience.' }); }
+    const useLink = m.link>0 && m.impr>0, mc = useLink ? m.link/m.impr*100 : m.ctr, bm = useLink ? (B.linkCtrStarter||1.0) : B.ctrStarter, nm = useLink ? 'Link CTR' : 'CTR (All)';
+    if(mc!=null){ const r = mc / bm; const s = r>=1.1?100 : r>=.9?85 : r>=.65?60 : 35;
+      add({ key:'ctr', label:(useLink?'Link Click-Through Rate':'Click-Through Rate'), weight:5, score:s, value:fmt.pct(mc,2), target:'Starter '+fmt.pct(bm,1), learn:'ctr',
+        why:'Meta '+nm+' is '+fmt.pct(mc,2)+' against a '+fmt.pct(bm,1)+' starter benchmark.',
+        aim:'Aim for '+fmt.pct(bm,1)+' or better. Below that usually points to a weak hook or the wrong audience.' }); }
   }
   /* 7. Landing page conversion */
   { const pl = pageList(cid,b); if(pl.length){ const v = sum(pl,p=>p.visits), cv = sum(pl,p=>p.conv); const rate = v>=50 ? cv/v*100 : null;
@@ -1232,7 +1238,7 @@ function scoreClient(cid, range = RANGE){
         aim:'Check payment method, account restrictions and campaign status the moment spend stops.' }); } }
   /* 10. Trend: last 7 days CPL vs previous 7 */
   { const l7 = periodCPL(cid, addDays(TODAY,-7), addDays(TODAY,-1)), p7 = periodCPL(cid, addDays(TODAY,-14), addDays(TODAY,-8));
-    if(l7.leads>=5 && p7.leads>=5){ const r = l7.cpl / p7.cpl; const s = r<=.9?100 : r<=1.05?82 : r<=1.2?55 : r<=1.5?35 : 15;
+    if(l7.leads>=5 && p7.leads>=5){ const r = l7.cpl / p7.cpl; let s = r<=.9?100 : r<=1.05?82 : r<=1.2?55 : r<=1.5?35 : 15; { const tg = isShopView(c) ? g.cpaCeiling : g.cpl; if(tg!=null && l7.cpl < tg*0.8 && s<82) s = 82; }
       add({ key:'trend', label:(isShopView(c)?'Cost Per Purchase Trend':'Cost Per Lead Trend'), weight:10, score:s, value:(r>1?'+':'')+Math.round((r-1)*100)+'% week over week', target:'Flat or falling', learn:'trend',
         why:'Last 7 days '+(isShopView(c)?'cost per purchase':'CPL')+' is '+fmt.usd2(l7.cpl)+' versus '+fmt.usd2(p7.cpl)+' the 7 days before.',
         aim:'Flat or falling is healthy. A 20%+ jump in a week is your early warning to dig in.' }); } }
@@ -1251,8 +1257,10 @@ function scoreClient(cid, range = RANGE){
   const minS = Math.min.apply(null,F.map(f=>f.score));
   let key = out.score>=85 ? 'excellent' : out.score>=70 ? 'good' : out.score>=50 ? 'average' : 'poor';
   if(key==='excellent' && minS<40) key = 'good';
+  { const cf = F.find(f=>f.key==='cpl'), vf = F.find(f=>f.key==='vol');
+    if(((cf && cf.ratio>1.4) || (vf && vf.ratio<.5)) && (key==='excellent'||key==='good')) key = 'average'; }   /* cost 1.4x over goal or lead pace under 50% caps the rating */
   out.tier = TIERS[key]; out.minFactor = minS; out.used = F.length;
-  out.holdBack = F.filter(f=>f.score<85).sort((x,y)=>(x.score*1)-(y.score*1));
+  out.holdBack = F.filter(f=>f.score<85).sort((x,y)=>(y.weight*(100-y.score))-(x.weight*(100-x.score)));  /* ranked by points lost (weight x gap), not lowest raw score */
   return out;
 }
 
@@ -1271,8 +1279,8 @@ function buildAlerts(range = RANGE){
     try {
     if(isAdClient(c)){
       const s = scoreClient(c.id, range);
-      if(s.tier.key==='poor') push('poor', c, 'Overall Performance Is Poor ('+s.score+')', (s.holdBack[0]||{}).why||'', 'Open the client dashboard and start with the lowest scoring factor.');
-      else if(s.tier.key==='average') push('avg', c, 'Overall Performance Is Average ('+s.score+')', (s.holdBack[0]||{}).why||'', 'Find what is holding the score below Good.');
+      if(s.tier.key==='poor') push('poor', c, 'Overall Performance Is Poor ('+s.score+')', (s.holdBack[0]||{}).why||'', (s.holdBack[0]?('Biggest gap is '+s.holdBack[0].label+'. '+s.holdBack[0].aim):'Open the client dashboard.'));
+      else if(s.tier.key==='average') push('avg', c, 'Overall Performance Is Average ('+s.score+')', (s.holdBack[0]||{}).why||'', (s.holdBack[0]?('Biggest gap is '+s.holdBack[0].label+'. '+s.holdBack[0].aim):'Find what is holding the score below Good.'));
       s.factors.forEach(f=>{
         if(f.key==='deliv' && f.score<=10) push('poor', c, 'Ads Stopped Spending', f.why, f.aim);
         if(f.key==='conc' && f.score<=40) push('poor', c, 'One Campaign Is Hiding Behind The Blended CPL', f.why, f.aim);
@@ -1507,7 +1515,7 @@ function weekdayList(cid, b){
   return names.map((n,i)=>Object.assign({ value:n, share: tot>0 ? sum(by[i],r=>r.spend)/tot*100 : 0 }, segStats(by[i])));
 }
 function bdFlag(seg, blended, minShare){
-  if(seg.cpl==null || !blended || seg.share<minShare || (seg.leads!=null && seg.leads<3)) return null;
+  if(seg.cpl==null || !blended || seg.share<minShare || (seg.leads!=null && seg.leads<5) || (seg.spend!=null && seg.spend<50)) return null;
   const r = seg.cpl/blended; if(r>=1.5) return 'poor'; if(r>=1.25) return 'avg'; if(r<=.8) return 'win'; return null;
 }
 function breakdownInsights(cid, b){
@@ -2107,8 +2115,9 @@ function renderClientDetail(c){
       const med = al.filter(x=>x.cpl!=null).map(x=>x.cpl).sort((p,q)=>p-q)[Math.floor(al.filter(x=>x.cpl!=null).length/2)];
       al.forEach(x=>{ let sig = '<span class="flag good">Keep</span>', sev='good';
         if(x.freq!=null && x.freq>=CONFIG.benchmarks.frequencySwap){ sig = '<span class="flag poor">Swap Creative</span>'; sev='poor'; }
-        else if(x.cpl!=null && med && x.cpl>med*1.4 && x.spend>20){ sig = '<span class="flag avg">Underperforming</span>'; sev='avg'; }
-        else if(x.cpl!=null && med && x.cpl<med*.8){ sig = '<span class="flag gold">Winner</span>'; }
+        else if(x.cpl!=null && med && x.cpl>med*1.4 && x.spend>=90 && x.leads>=3){ sig = '<span class="flag avg">Underperforming</span>'; sev='avg'; }
+        else if(x.cpl!=null && med && x.cpl<med*.8 && x.leads>=5){ sig = '<span class="flag gold">Winner</span>'; }
+        else if(x.spend<90){ sig = '<span class="flag">Learning / Too Early</span>'; sev='good'; }
         h += '<tr class="row-'+sev+'"><td><b>'+esc(x.ad)+'</b></td><td>'+esc(x.type)+'</td><td class="small">'+esc(x.campaign)+'</td><td class="num">'+fmt.usd(x.spend)+'</td><td class="num">'+fmt.int(x.leads)+'</td><td class="num">'+fmt.usd2(x.cpl)+'</td><td class="num">'+fmt.pct(x.ctr,2)+'</td><td class="num">'+fmt.dec(x.freq,2)+'</td><td class="num">'+(x.hook!=null?fmt.pct(x.hook,1):'—')+'</td><td class="num">'+(x.hold!=null?fmt.pct(x.hold,1):'—')+'</td><td>'+sig+'</td></tr>'; });
       h += '</tbody></table></div>';
       const vids = al.filter(x=>x.hook!=null), hm = vids.map(x=>x.hook).sort((p,q)=>p-q)[Math.floor(vids.length/2)];
