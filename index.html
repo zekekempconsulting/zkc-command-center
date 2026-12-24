@@ -563,7 +563,7 @@ const SAMPLE_CLIENTS = [
     billing: { model: 'retainer+hours', fee: 1000, includedHours: 15, blockHours: 1, blockPrice: 50, cap: 1500, hourlyRate: 0 },
     services: ['Meta Ads (2 Campaigns)', '2 Landing Pages', 'Creative Development', 'KPI Dashboard', 'Weekly + Monthly Reports'],
     accounts: [{ platform: 'Meta', name: 'Visionary Solutions LLC' }],
-    goals: { cpl: 15, leadsPerWeek: 30, qualifiedPct: 40, pageCvr: null, clickLead: 15, cpaCeiling: 488, budgetDay: 42 }, budgetSchedule: [{ from:'2026-09-07', perDay:28 }, { from:'2026-12-18', perDay:42 }], customerValue: 149,
+    goals: { cpl: 15, leadsPerWeek: 30, qualifiedPct: 40, pageCvr: null, clickLead: 15, cpaCeiling: 488, budgetDay: 42 }, budgetSchedule: [{ from:'2026-09-07', perDay:28 }, { from:'2026-12-18', perDay:42 }], specialAdCategory: true, customerValue: 149,
     tracks: ['qualified','salesReady','customers','revenue','pages','clarity'], saleOne: 'Client', saleMany: 'Clients', stageTracked: 4, softwareMonthly: 0, directCostPct: 3.4, overheadMonthly: 259, /* 5% allocated share of $5,185 company overhead, same basis as the September P&L */
     profitNote: 'Funding revenue (the 10% fee) is not tracked yet, so profit runs low until it is.',
     topCards: ['Ad Spend','Leads','Cost Per Lead','Qualified Leads','Sales-Ready Leads','Clients Won','Cost Per Client','Revenue Generated','Net Profit','Hours Used'],
@@ -585,7 +585,7 @@ const SAMPLE_CLIENTS = [
     industry: 'Custom Team Uniforms', industryKey: null,
     owner: 'Tyler Strong', ownerRole: 'CEO / Founder',
     website: 'getphoenixgear.com', channel: 'Slack (Tyler\'s Workspace, #creatives)', dashboardUrl: 'zekekempconsulting.github.io/phoenix/',
-    since: '2026-10-07', agreementStart: '2026-10-07', termMonths: null, termText: '90 Days, Then Month To Month', endText: 'Continues Month To Month After Jan 5, 2027', reviewDate: '2027-01-05',
+    since: '2026-10-07', agreementStart: '2026-10-07', termMonths: null, termText: '90 Days, Then Month To Month', endText: 'Review Jan 5, Renews Jan 7, 2027', reviewDate: '2027-01-05',
     billing: { model: 'retainer', fee: 2000, includedHours: 0, blockHours: 0, blockPrice: 0, cap: 0, hourlyRate: 0 },
     services: ['Meta Ads (With Landing Page)', 'AI Automation (Spring Kickoff Instant Follow-Up)', 'Reporting Dashboard (KPIs)', 'Weekly + Monthly Reports'],
     accounts: [{ platform: 'Meta', name: 'Phoenix Ad Account' }],
@@ -609,14 +609,14 @@ const SAMPLE_CLIENTS = [
     industry: 'E-Commerce And Retail Boutiques', industryKey: null,
     owner: 'Olivia', ownerRole: 'Client Contact (TBC)',
     website: 'shoplemoine.com', channel: 'Slack + Gmail (via Olivia)', dashboardUrl: '',
-    since: '2026-12-03', agreementStart: '2026-12-03', termMonths: null, reviewDate: '2027-04-02',
+    since: '2026-12-03', agreementStart: '2026-12-03', termMonths: null, reviewDate: null,
     billing: { model: 'hourly', fee: 0, includedHours: 0, blockHours: 0, blockPrice: 0, cap: 450, hourlyRate: 45 },
     services: ['Meta Ads For Lemoine', 'Meta Ads For Monkee\'s Of Somerset Hills'],
     accounts: [{ platform: 'Meta', name: 'Lemoine' }, { platform: 'Meta', name: 'Monkee\'s of Somerset Hills' }],
     noBlend: true,
     goals: { cpl: null, leadsPerWeek: null, qualifiedPct: null, pageCvr: null, budgetDay: null },
-    goalsByAccount: { 'Lemoine': { cpaCeiling: 27, budgetDay: null }, 'Monkee\'s of Somerset Hills': { cpl: 15, budgetDay: 200 } },
-    budgetScheduleByAccount: { 'Monkee\'s of Somerset Hills': [{ from:'2026-11-01', perDay:50 }, { from:'2026-12-16', perDay:200 }] },
+    goalsByAccount: { 'Lemoine': { cpaCeiling: 27, budgetDay: null, roas: 3.0 }, 'Monkee\'s of Somerset Hills': { cpl: 15, budgetDay: 200 } },
+    budgetScheduleByAccount: { 'Monkee\'s of Somerset Hills': [{ from:'2026-11-01', perDay:50 }, { from:'2026-12-17', perDay:200 }] },
     websiteByAccount: { 'Monkee\'s of Somerset Hills': 'monkeesofsomersethills.com' },
     customerValue: null, tracks: ['customers','revenue'], saleOne: 'Purchase', saleMany: 'Purchases', stageTracked: 1, softwareMonthly: null, directCostPct: null, overheadMonthly: null,
     profitNote: 'Stage 1 only (return on ad spend). Management fee is $45 per hour logged.',
@@ -628,13 +628,14 @@ const SAMPLE_CLIENTS = [
         elements: { price:{status:'yes',note:'The new catalog ad shows prices and free shipping over $250'}, speed:{status:'no',note:'No delivery time is given'}, quality:{status:'no',note:'No reviews in the ads'}, features:{status:'partial',note:'Names brands and categories but not what sets the store apart'}, purchase:{status:'partial',note:'Shop Pay is active but not mentioned in ads'}, fulfillment:{status:'partial',note:'10-day returns, the buyer pays shipping and exchanges are final sale'} } }
     },
     followUp: { aiName: 'No AI Follow-Up', aiDoes: [], teamDoes: ['Lemoine: a third-party fulfillment center embroiders and ships orders, and Leslie owns the store', 'Monkee\'s: Amanda runs styling appointments and is building the Klaviyo follow-up'] },
+    followUpByAccount: { 'Lemoine': { aiName: 'No AI Follow-Up', aiDoes: [], teamDoes: ['A third-party fulfillment center embroiders and ships orders, and Leslie owns the store'] }, 'Monkee\'s of Somerset Hills': { aiName: 'No AI Follow-Up', aiDoes: [], teamDoes: ['Amanda runs styling appointments and is building the Klaviyo abandoned-cart follow-up'] } },
     metricSets: ['purchase','landing','video','quality'],
     metricSetsByAccount: { 'Lemoine': ['purchase','landing','video','quality'], 'Monkee\'s of Somerset Hills': ['leadgen','instantform','purchase','landing','video','quality'] },
     topCards: ['Ad Spend','Revenue Generated','ROAS','Purchases','Cost Per Purchase','Average Order Value','Landing Page Views','Adds To Cart','Checkouts Started','Checkout-To-Purchase Rate'],
     topCardsByAccount: { 'Monkee\'s of Somerset Hills': ['Ad Spend','Revenue Generated','ROAS','Purchases','Cost Per Purchase','Adds To Cart','Checkouts Started','Landing Page Views','Leads','Cost Per Lead'] },
     journey: ['Offer','Marketing','Landing Page','Customer Service','Sales','Onboarding','Customer Experience','Retention'],
-    phase: 'Readiness', planPhase: 'Onboarding',
-    notes: ['TBC is one client with two views. Lemoine and Monkee\'s are never blended.', 'Never add Results across campaigns. Some count purchases, others leads, link clicks or profile visits.', 'Monkee\'s purchases must come from the Monkee\'s of Somerset Hills Event Data pixel, not the Klaviyo Email List pixel.', 'Monkee\'s Test Sales Campaign was built by the client for leads on the Klaviyo pixel and is now off. Do not judge it on sales.', 'Monkee\'s catalog campaign went live Dec 16 at $150 a day in New Jersey, New York, Pennsylvania and Connecticut. The styling lead campaigns run about $50 a day, so the account plans about $200 a day.', 'Monkee\'s website launched in December 2026, so there is little sales history.', 'Lemoine November and December include holiday demand. Do not use them as the normal baseline.', 'Many Lemoine ads show Learning Limited because there are few purchases per ad set.', 'Lemoine campaigns do not all use the same attribution setting, so compare with care.', 'Pay-when-paid: 60-day payment cycle through Gusto. Billing periods are the 1st to the 15th and the 16th to the last day.', 'Client communication goes through Olivia at TBC, not directly to Leslie or Amanda.']
+    phase: 'Readiness', planPhase: 'Live And Optimizing',
+    notes: ['TBC is one client with two views. Lemoine and Monkee\'s are never blended.', 'Never add Results across campaigns. Some count purchases, others leads, link clicks or profile visits.', 'Monkee\'s purchases must come from the Monkee\'s of Somerset Hills Event Data pixel, not the Klaviyo Email List pixel.', 'Monkee\'s Test Sales Campaign was built by the client for leads on the Klaviyo pixel and is now off. Do not judge it on sales.', 'Monkee\'s catalog campaign went live Dec 17 at $150 a day in New Jersey, New York, Pennsylvania and Connecticut. The styling lead campaigns run about $50 a day, so the account plans about $200 a day.', 'Monkee\'s website launched in December 2026, so there is little sales history.', 'Lemoine November and December include holiday demand. Do not use them as the normal baseline.', 'Many Lemoine ads show Learning Limited because there are few purchases per ad set.', 'Lemoine campaigns do not all use the same attribution setting, so compare with care.', 'Pay-when-paid: 60-day payment cycle through Gusto. Billing periods are the 1st to the 15th and the 16th to the last day.', 'Client communication goes through Olivia at TBC, not directly to Leslie or Amanda.']
   },
   {
     id: 'zkc', name: 'ZKC (Internal)', legal: 'Zeke Kemp Consulting', type: 'Internal', status: 'Active',
@@ -938,7 +939,7 @@ async function loadLive(){
     campaigns: rawCamps.concat(tbcCamps).concat(phxCamps).concat(ca.map(r=>({ date:r.date, client:r.client, platform:r.platform, account:r.account, campaign:r.campaign, status:r.status||'Active', budget:num(r.budget_day), spend:num(r.spend), impressions:num(r.impressions), reach:num(r.reach), clicks:num(r.clicks), leads:num(r.leads), qualified:num(r.qualified), salesReady:num(r.sales_ready), customers:num(r.customers), revenue:num(r.revenue), frequency:num(r.frequency), linkClicks:num(r.link_clicks), landingPageViews:num(r.landing_page_views), conversations:num(r.conversations_started), formOpens:num(r.form_opens), calls:num(r.calls), engagements:num(r.engagements), addToCart:num(r.add_to_cart), checkouts:num(r.checkouts_started) }))),
     ads: tbcAds.concat(phxAds).concat(adT.map(r=>({ date:r.date, client:r.client, campaign:r.campaign, ad:r.ad, cstatus:r.campaign_status||'', spend:num(r.spend), impressions:num(r.impressions), clicks:num(r.clicks), leads:num(r.leads), adSet:r.ad_set||'', frequency:num(r.frequency), type:r.ad_type||'', video3s:num(r.video_3s), thruplays:num(r.thruplays), qualityRank:r.quality_ranking||'', engagementRank:r.engagement_rate_ranking||'', conversionRank:r.conversion_rate_ranking||'' }))),
     pages: pg.map(r=>({ date:r.date, client:r.client, page:r.page, visits:num(r.visits), conversions:num(r.conversions) })),
-    hours: hr.concat(tbcHours).map(r=>({ date:normDate(r.date), client:String(r.client||'').trim().toLowerCase(), area:r.area||'', hours:num(r.hours), note:r.change||r.note||'' })),
+    hours: hr.concat(tbcHours).map(r=>({ date:normDate(r.date), client:String(r.client||'').trim().toLowerCase(), area:r.area||'', account:r.account||r.tab||r.sheet||r.brand||'', hours:num(r.hours), note:r.change||r.note||'' })),
     payments: stripePays.concat(py.map(r=>({ date:r.date, client:r.client, amount:num(r.amount), type:r.type||'Retainer', status:r.status||'Paid', invoice:r.invoice||'', expected:r.expected_date||'' }))),
     expenses: ex.map(r=>({ date:r.date, category:r.category||'Other', amount:num(r.amount), note:r.note||'' })),
     breakdowns: tbcBd.concat(phxBd).concat(bdT.map(r=>({ date:r.date, client:r.client, account:r.account||'', dimension:r.dimension, value:(r.value==='Unknown Unknown'?'Unknown':r.value), spend:num(r.spend), impressions:num(r.impressions), clicks:num(r.clicks), leads:num(r.leads) }))),
@@ -1044,6 +1045,7 @@ function rowsFor(table, cid, b){
   if(ACCTX){
     if(table==='campaigns') r = r.filter(x=>x.account===ACCTX);
     else if(table==='breakdowns' || table==='health') r = r.filter(x=>x.account===ACCTX);
+    else if(table==='hours'){ const nz=t=>String(t||'').toLowerCase().replace(/[^a-z]/g,''); r = r.filter(x=>!x.account || nz(ACCTX).startsWith(nz(x.account)) || nz(x.account).startsWith(nz(ACCTX))); }
     else if(table==='ads'){ const set = new Set(DATA.campaigns.filter(x=>x.client===cid && x.account===ACCTX).map(x=>x.campaign)); r = r.filter(x=>set.has(x.campaign)); }
   }
   if(KIND && (table==='campaigns' || table==='ads')) r = r.filter(x=>campKind(x.campaign)===KIND);
@@ -1521,8 +1523,8 @@ function bdFlag(seg, blended, minShare){
 }
 function breakdownInsights(cid, b){
   const a = aggCamp(rowsFor('campaigns',cid,b)); const out = []; if(!a.cpl) return out;
-  const dims = BD_DIMS.map(d=>[d, breakdownList(cid,b,d)]).concat([['Day Of Week', weekdayList(cid,b)]]);
-  dims.forEach(([d,list])=>{ list.forEach(s=>{ const f = bdFlag(s,a.cpl, d==='Hour Of Day'?4:12); if(f==='poor'||f==='avg') out.push({ sev:f, dim:d, text: d+': '+s.value+' costs '+fmt.usd2(s.cpl)+' per lead ('+(s.cpl/a.cpl).toFixed(2)+'x the account average) and takes '+Math.round(s.share)+'% of spend.', action: d==='Day Of Week' ? 'A daily budget cannot skip a day. Watch '+s.value+', or move to a lifetime budget with a schedule.' : 'Cut or exclude '+s.value+' and move that budget to the cheaper segments.' }); if(f==='win') out.push({ sev:'win', dim:d, text: d+': '+s.value+' costs '+fmt.usd2(s.cpl)+' per lead, well under the '+fmt.usd2(a.cpl)+' average, on '+Math.round(s.share)+'% of spend.', action:'Give '+s.value+' more budget.' }); }); });
+  const dims = BD_DIMS.filter(d=>!((clientById(cid)||{}).specialAdCategory && (d==='Age'||d==='Gender'))).map(d=>[d, breakdownList(cid,b,d)]).concat([['Day Of Week', weekdayList(cid,b)]]);
+  dims.forEach(([d,list])=>{ list.forEach(s=>{ const f = bdFlag(s,a.cpl, d==='Hour Of Day'?4:12); if(f==='poor'||f==='avg') out.push({ sev:f, dim:d, text: d+': '+s.value+' costs '+fmt.usd2(s.cpl)+' per lead ('+(s.cpl/a.cpl).toFixed(2)+'x the account average) and takes '+Math.round(s.share)+'% of spend.', action: d==='Day Of Week' ? 'A daily budget cannot skip a day. Watch '+s.value+', or move to a lifetime budget with a schedule.' : d==='Hour Of Day' ? 'Info only. Meta allows ad scheduling only on lifetime budgets, so this cannot be acted on with a daily budget.' : (d==='Age'||d==='Gender') ? 'Test narrowing the targeting in a separate ad set. Do not cut '+s.value+' inside the current one.' : 'Cut or exclude '+s.value+' and move that budget to the cheaper segments.' }); if(f==='win') out.push({ sev:'win', dim:d, text: d+': '+s.value+' costs '+fmt.usd2(s.cpl)+' per lead, well under the '+fmt.usd2(a.cpl)+' average, on '+Math.round(s.share)+'% of spend.', action:(d==='Hour Of Day'||d==='Day Of Week')?'Info only. Meta allows ad scheduling only on lifetime budgets, so this cannot be acted on with a daily budget.':(d==='Age'||d==='Gender')?'Test a separate ad set aimed at '+s.value+' instead of shifting budget inside one ad set.':'Give '+s.value+' more budget.' }); }); });
   return out.sort((x,y)=>({poor:0,avg:1,win:2}[x.sev]-{poor:0,avg:1,win:2}[y.sev]));
 }
 function creativeFormats(cid, b){
@@ -1645,11 +1647,11 @@ const METRICS = [
   { id:'cartchk', set:'purchase', name:'Cart To Checkout Rate', f:'pct1', dir:'high', calc:a=>R(a.chk,a.atc,100), am:'Checkouts ÷ Adds To Cart (calculated)', what:'Of the carts started, the share that went to checkout. Low means something scares people at the cart (shipping cost, for example).', need:'atc' },
   { id:'clickpurch', set:'sales', tracks:'customers', only:'purchase', name:'Click-To-{sale} Rate', f:'pct2', dir:'high', calc:a=>R(a.cust,a.link,100), am:'Purchases ÷ Link Clicks (calculated)', what:'Of the people who clicked the link, the share who bought.', need:'cust' },
   { id:'pval', set:'sales', tracks:'revenue', name:'Revenue Generated', f:'usd', calc:a=>a.rev, am:'Purchase Conversion Value (or revenue from the CRM)', what:'Total sales dollars that came from the ads.', need:'rev' },
-  { id:'roas', set:'sales', tracks:'revenue', name:'Return On Ad Spend (ROAS)', f:'x2', dir:'high', rule:{ good:'roasGood', ok:'roasOk', text:'3.0x or more (1.0x only breaks even on ad spend)' }, calc:a=>R(a.rev,a.spend), am:'Purchase ROAS (Return On Ad Spend)', what:'Sales dollars for every ad dollar. 3.0x means $3 back for $1 spent.', need:'rev' },
+  { id:'roas', set:'sales', tracks:'revenue', goal:'roas', name:'Return On Ad Spend (ROAS)', f:'x2', dir:'high', rule:{ good:'roasGood', ok:'roasOk', text:'3.0x or more (1.0x only breaks even on ad spend)' }, calc:a=>R(a.rev,a.spend), am:'Purchase ROAS (Return On Ad Spend)', what:'Sales dollars for every ad dollar. 3.0x means $3 back for $1 spent.', need:'rev' },
   { id:'aov', set:'sales', tracks:'revenue', name:'Average Sale Value', f:'usd2', dir:'high', calc:a=>R(a.rev,a.cust), am:'Revenue ÷ Sales (calculated)', what:'The average size of each sale.', need:'rev' },
   { id:'rpc', set:'sales', tracks:'revenue', name:'Revenue Per Link Click', f:'usd2', dir:'high', calc:a=>R(a.rev,a.link), am:'Revenue ÷ Link Clicks (calculated)', what:'What each click is worth in sales.', need:'rev' },
   // Sales and revenue (business results, shown in The Return chapter)
-  { id:'won', set:'sales', tracks:'customers', name:'{sales} Won', f:'int', calc:a=>a.cust, am:'Not in Ads Manager (from the CRM or store)', what:'How many people became a paying customer from the ads.', need:'cust' },
+  { id:'won', set:'sales', tracks:'customers', name:'{sales} Won', f:'int', calc:a=>a.cust, am:'Ads Manager purchases, or the CRM or store when tracked there', what:'How many people became a paying customer from the ads.', need:'cust' },
   { id:'cps', set:'sales', tracks:'customers', name:'Cost Per {sale}', f:'usd', dir:'low', goal:'cpaCeiling', calc:a=>R(a.spend,a.cust), am:'Cost Per Purchase (or spend ÷ sales from the CRM)', what:'What each sale cost in ad spend. The most honest cost number.', need:'cust' },
   { id:'l2s', set:'sales', not:true, tracks:'customers', name:'Lead-To-Sale Rate', f:'pct1', dir:'high', calc:a=>R(a.cust,a.leads,100), am:'Not in Ads Manager (sales ÷ leads)', what:'Of all leads, the share that became a paying customer.', need:'cust' },
   { id:'srrate', set:'sales', tracks:'salesReady', name:'Sales-Ready Rate', f:'pct1', dir:'high', rule:{ good:'srGood', ok:'srOk', text:'25% or more of qualified leads' }, calc:a=>R(a.sr,a.qual,100), am:'Not in Ads Manager (sales-ready ÷ qualified leads)', what:'Of the qualified leads, the share ready to buy. Shows if the leads are the right kind.', need:'sr' },
@@ -2040,7 +2042,7 @@ function renderClientDetail(c){
   h += '<div class="sec" id="cd-profile">Client Profile</div><div class="card"><div class="prof-grid">'
     + '<div>'+row('Business',esc(c.name))+row('Legal Name',esc(c.legal))+row('Type',esc(c.type))+row('Industry',esc(c.industry))+row('Owner / Contact',esc(c.owner)+(c.ownerRole?' ('+esc(c.ownerRole)+')':''))+row('Website',esc((ACCT && c.websiteByAccount && c.websiteByAccount[ACCT]) || c.website))+row('How We Communicate',esc(c.channel))+'</div>'
     + '<div>'+row('Client Since',c.since?fmt.date(c.since):null)+row('Current Agreement Start',c.agreementStart?fmt.date(c.agreementStart):null)+row('Agreement Term',c.termText?esc(c.termText):c.termMonths?c.termMonths+' Months':null)+row('Agreement End',c.termEnd?fmt.date(c.termEnd):(c.endText||null))+row('Renewals',c.renewals!=null?(c.renewals===0?'0 (First Term)':c.renewals+(c.renewals===1?' Time':' Times')):null)+(c.originalTerm?row('Original Term',esc(c.originalTerm)):'')+row('Next Review',c.reviewDate?fmt.date(c.reviewDate)+(isNaN(left)?'':' ('+left+' days)'):null)+row('Plan Phase',esc(c.planPhase))+row('Confidence Phase',c.phase?esc(c.phase)+learnIcon('curve'):null)+row('Dashboard',esc(c.dashboardUrl))+row('Average Customer Value',c.customerValue?fmt.usd(c.customerValue):null)+'</div>'
-    + '<div>'+row('Billing Model',bl.model==='hourly'?'Hourly at '+fmt.usd(bl.hourlyRate)+'/hr':bl.model==='internal'?'Internal':'Retainer')+row('Monthly Fee',bl.fee?fmt.usd(bl.fee):null)+(/hours|hourly/.test(bl.model||'')?row('Included Hours',bl.includedHours?bl.includedHours+' per month':null)+row('Extra Hours',bl.blockHours?bl.blockHours+'-hour block for '+fmt.usd(bl.blockPrice)+' (paid first)':null)+row('Monthly Cap',bl.cap?fmt.usd(bl.cap):null):'')+row('Ad Accounts',(c.accounts||[]).map(x=>esc(x.platform+': '+x.name)).join('<br>')||null)+row('Services',(c.services||[]).map(esc).join('<br>')||null)+'</div></div>'
+    + '<div>'+row('Billing Model',bl.model==='hourly'?'Hourly at '+fmt.usd(bl.hourlyRate)+'/hr':bl.model==='internal'?'Internal':bl.model==='retainer+hours'?'Hourly Flexible ('+fmt.usd(bl.fee)+' for '+bl.includedHours+' hrs, extra hrs '+fmt.usd(bl.blockPrice)+' each, monthly cap '+fmt.usd(bl.cap)+')':'Retainer')+row('Monthly Fee',bl.fee?fmt.usd(bl.fee):null)+(/hours|hourly/.test(bl.model||'')?row('Included Hours',bl.includedHours?bl.includedHours+' per month':null)+row('Extra Hours',bl.blockHours?bl.blockHours+'-hour block for '+fmt.usd(bl.blockPrice)+' (paid first)':null)+row('Monthly Cap',bl.cap?fmt.usd(bl.cap):null):'')+row('Ad Accounts',(c.accounts||[]).map(x=>esc(x.platform+': '+x.name)).join('<br>')||null)+row('Services',(c.services||[]).map(esc).join('<br>')||null)+'</div></div>'
     + '<div style="margin-top:14px"><div class="kpi-label">What We Track</div><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">'+trackFlags(c)+'</div></div>'
     + ((c.notes||[]).length?'<div style="margin-top:14px"><div class="kpi-label">Rules & Notes</div><ul class="todo" style="margin-top:8px">'+c.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul></div>':'')+'</div>';
 
@@ -2115,7 +2117,8 @@ function renderClientDetail(c){
       h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ad</th><th>Format</th><th>Campaign</th><th class="num">Spend</th><th class="num">Leads</th><th class="num">Cost Per Lead</th><th class="num">Click-Through Rate</th><th class="num">Frequency</th><th class="num">Hook Rate</th><th class="num">Hold Rate</th><th>Signal</th></tr></thead><tbody>';
       const med = al.filter(x=>x.cpl!=null).map(x=>x.cpl).sort((p,q)=>p-q)[Math.floor(al.filter(x=>x.cpl!=null).length/2)];
       al.forEach(x=>{ let sig = '<span class="flag good">Keep</span>', sev='good';
-        if(x.freq!=null && x.freq>=CONFIG.benchmarks.frequencySwap){ sig = '<span class="flag poor">Swap Creative</span>'; sev='poor'; }
+        if(statusKnown() && !campOn(c.id,x.campaign)){ sig = '<span class="flag">Paused</span>'; }
+        else if(x.freq!=null && x.freq>=CONFIG.benchmarks.frequencySwap){ sig = '<span class="flag poor">Swap Creative</span>'; sev='poor'; }
         else if(x.cpl!=null && med && x.cpl>med*1.4 && x.spend>=90 && x.leads>=3){ sig = '<span class="flag avg">Underperforming</span>'; sev='avg'; }
         else if(x.cpl!=null && med && x.cpl<med*.8 && x.leads>=5){ sig = '<span class="flag gold">Winner</span>'; }
         else if(x.spend<90){ sig = '<span class="flag">Learning / Too Early</span>'; sev='good'; }
@@ -2419,7 +2422,7 @@ function renderOffer(c){
 }
 
 function renderFollowUp(c){
-  const f = c.followUp; if(!f) return '';
+  const f = (ACCT && c.followUpByAccount && c.followUpByAccount[ACCT]) || c.followUp; if(!f) return '';
   let h = '<div class="sec" id="cd-followup">Who Handles The Follow-Up <span class="hint">'+(/no ai/i.test(f.aiName||'')?'Automated workflow first':'AI first')+', then our client\'s team</span></div><div class="card"><div class="grid g2">';
   h += '<div><div class="kpi-label">'+esc(f.aiName||'AI Assistant')+'</div><ul class="todo" style="margin-top:8px">'+(f.aiDoes||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
   h += '<div><div class="kpi-label">The Team</div><ul class="todo" style="margin-top:8px">'+(f.teamDoes||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
@@ -2487,7 +2490,7 @@ function rankWhy(x, n){
     return '#'+x.rank+' of '+n+'. It spent '+fmt.usd(x.spend)+' ('+Math.round(x.share)+'% of spend) and got 0 '+uP+'. '+(early ? 'That is still less than one '+u+' should cost ('+fmt.usd2(x.target)+'), so it is too early to judge.' : 'That is more than one '+u+' should cost ('+(x.target?fmt.usd2(x.target):'—')+'), so it ranks at the bottom.');
   }
   const pct = Math.round(x.idx);
-  return '#'+x.rank+' of '+n+'. Each '+u+' cost '+fmt.usd2(x.cost)+' against a target of '+fmt.usd2(x.target)+' ('+x.tsrc+'). That is '+pct+'% of target, so it '+(pct<=100?'beats the target':'misses the target')+'. It used '+Math.round(x.share)+'% of spend and got '+fmt.int(x.res)+' '+(x.res===1?u:uP)+'. Lower cost is better.';
+  return '#'+x.rank+' of '+n+'. Each '+u+' cost '+fmt.usd2(x.cost)+' against a target of '+fmt.usd2(x.target)+' ('+x.tsrc+'). That is '+(pct<=100?(100-pct)+'% under':(pct-100)+'% over')+' the target, so it '+(pct<=100?'beats the target':'misses the target')+'. It used '+Math.round(x.share)+'% of spend and got '+fmt.int(x.res)+' '+(x.res===1?u:uP)+'. Lower cost is better.';
 }
 function rankPanel(c, b, level){
   const L = rankItems(c,b,level), nm = { campaign:'campaigns', adset:'ad sets', ad:'ads' }[level];
