@@ -69,7 +69,7 @@ button{font-family:var(--font);cursor:pointer}
 .wrap{max-width:1440px;margin:0 auto;padding:28px 28px 100px}
 .panel{display:none}.panel.active{display:block}
 .sample-note{background:rgba(var(--gold-rgb),.14);border:1px solid rgba(var(--gold-rgb),.45);color:#5a4311;border-radius:12px;padding:11px 16px;font-size:13px;margin-bottom:22px;line-height:1.5}
-.sec{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.14em;color:var(--gold-deep);text-transform:uppercase;margin:34px 0 14px;font-weight:600;display:flex;align-items:center;gap:10px}
+.sec{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.14em;color:var(--gold-deep);text-transform:uppercase;margin:48px 0 16px;font-weight:600;display:flex;align-items:center;gap:10px}
 .sec:first-child{margin-top:0}
 .sec .hint{font-family:var(--font);letter-spacing:0;text-transform:none;color:var(--txt2);font-weight:500;font-size:12.5px}
 
@@ -249,7 +249,9 @@ table.tbl{width:100%;border-collapse:collapse;min-width:640px}
 .seg button{background:none;border:none;color:var(--muted);font-size:12.5px;font-weight:700;padding:5px 14px;border-radius:999px}
 .seg button.on{background:var(--gold);color:var(--ink)}
 .seg button.on[data-show="all"]{background:var(--ink);color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
-.seg button.on[data-show="active"]{background:var(--gold);color:var(--ink)}
+.seg button.on[data-show="active"]{background:var(--gold);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.pgbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 2px 0;font-size:12.5px;color:var(--txt2)}.pgb{display:flex;gap:8px}.pgbar button{padding:7px 14px;border-radius:999px;border:1px solid var(--ink);background:#fff;font-weight:700;font-size:12.5px;cursor:pointer}.pgbar button:disabled{opacity:.35;cursor:default}.pgbar select{padding:5px 8px;border-radius:8px;border:1px solid var(--line);font-size:12.5px}
+.sec-body{margin-bottom:12px}
 .bh-top{display:flex;gap:36px;align-items:center;flex-wrap:wrap}
 .bh-gauge{position:relative;width:210px;height:210px;flex:none;margin:0 auto}
 .bh-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
@@ -262,7 +264,7 @@ table.tbl{width:100%;border-collapse:collapse;min-width:640px}
 .bh-l b{font-size:14px;font-weight:700}.bh-l em{font-style:normal;font-size:11.5px;color:#6b6554;margin-left:8px;font-weight:600}
 .bh-s{font-size:20px;font-weight:800;text-align:right}.bh-s small{font-size:11px;color:#6b6554;font-weight:600}
 .bh-bar{grid-column:1/3;height:8px;border-radius:999px;background:#EDE6D3;overflow:hidden}.bh-bar i{display:block;height:8px;border-radius:999px}
-.bh-detail{margin-top:16px;padding-top:14px;border-top:1px solid rgba(10,10,10,.1);display:flex;justify-content:space-between;gap:20px;font-size:14px;line-height:1.5}
+.bh-detail span{white-space:pre-line;display:block;margin-top:6px}.bh-detail b{font-size:15px}.bh-detail{margin-top:16px;padding-top:14px;border-top:1px solid rgba(10,10,10,.1);display:flex;justify-content:space-between;gap:20px;font-size:14px;line-height:1.5}
 .bh-pts{font-size:12.5px;color:#6b6554;white-space:nowrap;text-align:right}
 @media(max-width:640px){.bh-detail{flex-direction:column}.bh-pts{text-align:left}}
 .fold{margin-top:14px;border-top:1px solid rgba(10,10,10,.1);padding-top:10px}
@@ -293,8 +295,8 @@ table.tbl{width:100%;border-collapse:collapse;min-width:640px}
 .foot{margin:40px 0 10px;padding-top:14px;border-top:1px solid rgba(10,10,10,.1);font-size:12px;color:var(--txt2)}
 .sec .seg{margin:0 0 0 auto;border-color:rgba(10,10,10,.18);padding:2px;text-transform:none;letter-spacing:0}
 .sec .seg button{color:#555;font-size:12px;padding:4px 13px}
-.sec .seg button.on[data-show="all"]{background:var(--ink);color:var(--gold)}
-.sec .seg button.on[data-show="active"]{background:var(--gold);color:var(--ink)}
+.sec .seg button.on[data-show="all"]{background:var(--ink);color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+.sec .seg button.on[data-show="active"]{background:var(--gold);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .seg-note{font-size:12px;color:#8a6a12;margin:-6px 0 12px}
 .seg-bar{display:flex;justify-content:flex-end;margin-bottom:10px}
 
@@ -1906,33 +1908,33 @@ function bizHealth(z, ranked, b){
   { const income = mo ? z.totalEarned/mo : z.mrr + sum(Object.values(z.per).filter(x=>x.client.billing.model==='hourly'),x=>x.earned)/Math.max(1,monthsBetween(DATA.clients.map(c=>c.since).filter(Boolean).sort()[0]||iso(TODAY), b.end));
     const exp = sum(DATA.expenses.filter(e=>inRange(e.date,b)),e=>e.amount||0);
     const parts = [], notes = [];
-    if(T.monthlyExpenses && income>0){ const r = income/T.monthlyExpenses; parts.push(covScore(r)); notes.push('Monthly income '+fmt.usd(income)+' against the '+fmt.usd(T.monthlyExpenses)+' expense target = '+Math.round(r*100)+'% covered'); }
-    if(exp>0 && income>0 && mo){ const m = (income*mo-exp)/(income*mo); parts.push(clamp(m/0.3*100)); notes.push('Profit margin '+Math.round(m*100)+'% on logged expenses (30%+ scores 100)'); }
-    cats.push({ k:'Financial Health', w:30, v:parts.length?sum(parts,x=>x)/parts.length:null, d:notes.join('. ')||'No income yet in this range.' }); }
+    if(T.monthlyExpenses && income>0){ const r = income/T.monthlyExpenses; parts.push(covScore(r)); notes.push('We brought in about '+fmt.usd(income)+' a month. Our monthly expense target is '+fmt.usd(T.monthlyExpenses)+', so income covers '+Math.round(r*100)+'% of it.'); }
+    if(exp>0 && income>0 && mo){ const m = (income*mo-exp)/(income*mo); parts.push(clamp(m/0.3*100)); notes.push('After logged expenses we kept '+Math.round(m*100)+'% of what we earned. A 30% margin or better earns a full score.'); }
+    cats.push({ k:'Financial Health', w:30, v:parts.length?sum(parts,x=>x)/parts.length:null, d:notes.join('\n')||'No income yet in this range.' }); }
   /* 2. Client Performance 25% */
   { const cv = ranked.map(x=>x.s.score).filter(x=>x!=null);
-    cats.push({ k:'Client Performance', w:25, v:cv.length?sum(cv,x=>x)/cv.length:null, d:cv.length?'Average of '+cv.length+' client scores: '+ranked.filter(x=>x.s.score!=null).map(x=>(x.acct||x.c.name)+' '+x.s.score).join(', '):'No client has a score in this range.' }); }
+    cats.push({ k:'Client Performance', w:25, v:cv.length?sum(cv,x=>x)/cv.length:null, d:cv.length?'This is the average of our '+cv.length+' client scores.\n'+ranked.filter(x=>x.s.score!=null).map(x=>(x.acct||x.c.name)+': '+x.s.score).join('\n'):'No client has a score in this range.' }); }
   /* 3. Client Satisfaction & Retention 20% (Confidence Curve phase + renewals) */
   { const PH = CONFIG.phaseScores || { curiosity:60, readiness:65, uncertainty:50, 'doubt/hope':40, doubt:40, trust:85, confidence:100 };
     const ph = z.real.filter(c=>c.phase && PH[String(c.phase).toLowerCase()]!=null);
     const parts = [], notes = [];
-    if(ph.length){ parts.push(sum(ph,c=>PH[String(c.phase).toLowerCase()])/ph.length); notes.push('Confidence phase: '+ph.map(c=>c.name+' '+c.phase).join(', ')); }
+    if(ph.length){ parts.push(sum(ph,c=>PH[String(c.phase).toLowerCase()])/ph.length); notes.push('Where each client is on the confidence curve:\n'+ph.map(c=>c.name+': '+c.phase).join('\n')); }
     const due = z.real.filter(c=>c.agreementEnd||c.termEnd||c.reviewDate).filter(c=>{ const e = c.termEnd||c.agreementEnd||c.reviewDate; return e && parseISO(e) <= b.end; });
-    if(due.length){ const kept = due.filter(c=>(c.renewals||0)>0).length; parts.push(kept/due.length*100); notes.push('Renewals: '+kept+' of '+due.length+' agreements that reached their end date'); }
-    cats.push({ k:'Client Satisfaction & Retention', w:20, v:parts.length?sum(parts,x=>x)/parts.length:null, d:notes.join('. ')||'No client phase or renewals recorded.' }); }
+    if(due.length){ const kept = due.filter(c=>(c.renewals||0)>0).length; parts.push(kept/due.length*100); notes.push(kept+' of '+due.length+' agreements that reached their end date were renewed.'); }
+    cats.push({ k:'Client Satisfaction & Retention', w:20, v:parts.length?sum(parts,x=>x)/parts.length:null, d:notes.join('\n')||'No client phase or renewals recorded.' }); }
   /* 4. Operational Efficiency 15% (hours vs allocated, effective rate vs target) */
   { const parts = [], notes = [];
     const alloc = z.real.filter(c=>c.billing && c.billing.includedHours);
     if(alloc.length && mo){ const used = sum(alloc,c=>sum(rowsFor('hours',c.id,b),r=>r.hours)), plan = sum(alloc,c=>c.billing.includedHours)*mo;
-      if(plan>0 && used>0){ const r = used/plan; parts.push(r<=1?100 : r<=1.2?75 : r<=1.5?50 : 25); notes.push(fmt.dec(used,1)+' hours used of '+fmt.dec(plan,1)+' allocated ('+Math.round(r*100)+'%)'); } }
-    if(z.effRate!=null){ const e = z.effRate; parts.push(e>=T.hourlyBase?100 : e>=T.hourlyFloor ? 60+40*(e-T.hourlyFloor)/Math.max(1,T.hourlyBase-T.hourlyFloor) : clamp(60*e/T.hourlyFloor)); notes.push('Effective rate '+fmt.usd(e,0)+'/hr against '+fmt.usd(T.hourlyBase)+' standard and '+fmt.usd(T.hourlyFloor)+' floor'); }
-    cats.push({ k:'Operational Efficiency', w:15, v:parts.length?sum(parts,x=>x)/parts.length:null, d:notes.join('. ')||'No tracked hours in this range.' }); }
+      if(plan>0 && used>0){ const r = used/plan; parts.push(r<=1?100 : r<=1.2?75 : r<=1.5?50 : 25); notes.push('We used '+fmt.dec(used,1)+' hours out of '+fmt.dec(plan,1)+' planned ('+Math.round(r*100)+'%). Staying at or under the plan earns a full score.'); } }
+    if(z.effRate!=null){ const e = z.effRate; parts.push(e>=T.hourlyBase?100 : e>=T.hourlyFloor ? 60+40*(e-T.hourlyFloor)/Math.max(1,T.hourlyBase-T.hourlyFloor) : clamp(60*e/T.hourlyFloor)); notes.push('We earned about '+fmt.usd(e,0)+' for every hour worked. Our standard rate is '+fmt.usd(T.hourlyBase)+' and the lowest we accept is '+fmt.usd(T.hourlyFloor)+'.'); }
+    cats.push({ k:'Operational Efficiency', w:15, v:parts.length?sum(parts,x=>x)/parts.length:null, d:notes.join('\n')||'No tracked hours in this range.' }); }
   /* 5. Revenue Stability 10% (on-time payments, recurring against expense target) */
   { const parts = [], notes = [];
     const paid = DATA.payments.filter(p=>p.status==='Paid' && inRange(p.date,b)).length, late = DATA.payments.filter(p=>p.status==='Overdue').length;
-    if(paid+late>0){ parts.push(paid/(paid+late)*100); notes.push(paid+' of '+(paid+late)+' due payments came in on time'); }
-    if(T.monthlyExpenses && z.mrr>0){ const r = z.mrr/T.monthlyExpenses; parts.push(covScore(r)); notes.push('Recurring revenue '+fmt.usd(z.mrr)+' per month is '+Math.round(r*100)+'% of the '+fmt.usd(T.monthlyExpenses)+' expense target'); }
-    cats.push({ k:'Revenue Stability', w:10, v:parts.length?sum(parts,x=>x)/parts.length:null, d:notes.join('. ')||'No due payments or recurring revenue yet.' }); }
+    if(paid+late>0){ parts.push(paid/(paid+late)*100); notes.push(paid+' of '+(paid+late)+' payments that were due came in on time.'); }
+    if(T.monthlyExpenses && z.mrr>0){ const r = z.mrr/T.monthlyExpenses; parts.push(covScore(r)); notes.push('Our steady monthly income is '+fmt.usd(z.mrr)+'. That covers '+Math.round(r*100)+'% of the '+fmt.usd(T.monthlyExpenses)+' expense target.'); }
+    cats.push({ k:'Revenue Stability', w:10, v:parts.length?sum(parts,x=>x)/parts.length:null, d:notes.join('\n')||'No due payments or recurring revenue yet.' }); }
   const live = cats.filter(x=>x.v!=null), tw = sum(live,x=>x.w);
   cats.forEach(x=>{ x.eff = x.v!=null && tw>0 ? x.w/tw*100 : 0; });
   const score = live.length && tw>0 ? Math.round(sum(live,x=>x.v*x.w)/tw) : null;
@@ -2000,7 +2002,7 @@ let CHG_MARKS = [];
 const chgPlugin = marks => ({ id:'chgMarks', afterDatasetsDraw(chart){
   const x = chart.scales.x, area = chart.chartArea; if(!x||!area) return; const ctx = chart.ctx;
   marks.forEach(m=>{ if(m.i<0||m.i>=chart.data.labels.length) return; const px = x.getPixelForValue(m.i);
-    ctx.save(); ctx.strokeStyle = '#D6453D'; ctx.setLineDash([4,4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px, area.top); ctx.lineTo(px, area.bottom); ctx.stroke(); ctx.setLineDash([]);
+    ctx.save(); ctx.strokeStyle = '#D6453D'; 
     ctx.fillStyle = '#D6453D'; ctx.beginPath(); ctx.arc(px, area.top, 9, 0, Math.PI*2); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(m.n), px, area.top+0.5); ctx.restore(); });
 } });
@@ -2256,7 +2258,7 @@ function renderClientDetail(c){
     + '<details class="fold"><summary>What We Track</summary><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">'+trackFlags(c)+'</div></details>'
     + ((c.notes||[]).length?'<details class="fold"><summary>Rules & Notes</summary><ul class="todo" style="margin-top:8px">'+c.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul></details>':'')
     + (function(){ const all = changeLogFor(c); if(!all.length) return ''; const tot = all.length;
-        return '<details class="fold"><summary>Change Log</summary><div class="small muted" style="margin-top:6px">The numbers match the red markers on the trend charts.</div><ul class="todo" style="margin-top:8px">'+all.slice(0,12).map((r,k)=>'<li><b>#'+(tot-k)+' · '+fmt.short(r.date)+'</b>'+(r.area?' · '+esc(r.area):'')+': '+esc(r.note)+'</li>').join('')+'</ul></details>'; })()+'</div>';
+        return '<details class="fold"><summary>Change Log</summary><div class="small muted" style="margin-top:6px">The numbers match the red markers on the trend charts.</div><ul class="todo pg" style="margin-top:8px">'+all.map((r,k)=>'<li><b>#'+(tot-k)+' · '+fmt.short(r.date)+'</b>'+(r.area?' · '+esc(r.area):'')+': '+esc(r.note)+'</li>').join('')+'</ul></details>'; })()+'</div>';
 
   /* health */
   h += '<div class="sec" id="cd-health">Health Score <span class="hint">Rated: '+esc(s.tier.label)+'</span></div>';
@@ -3311,6 +3313,23 @@ const RENDER = { overview:renderOverview, snapshot:renderSnapshot, clients:rende
 const RANGES = [[7,'7 Days'],[14,'14 Days'],[30,'30 Days'],[90,'90 Days'],['mtd','Month To Date'],['all','All Time'],['custom','Custom']];
 
 /* Phone view: short tables become stacked cards, wide tables swipe sideways with the first column pinned. */
+/* Long tables and lists show 10 at a time, with Prev/Next and a Show 10/50/100 picker. */
+function paginate(root){
+  if(!root) return;
+  const items = [];
+  root.querySelectorAll('table.tbl tbody').forEach(tb=>{ if(tb.rows.length>10) items.push({ host:tb.closest('.tbl-wrap')||tb.closest('table'), rows:[...tb.rows] }); });
+  root.querySelectorAll('ul.pg').forEach(ul=>{ if(ul.children.length>10) items.push({ host:ul, rows:[...ul.children] }); });
+  items.forEach(it=>{
+    if(it.host.dataset.pg) return; it.host.dataset.pg = '1';
+    let size = 10, page = 0; const bar = document.createElement('div'); bar.className = 'pgbar'; it.host.after(bar);
+    const draw = () => { const n = it.rows.length, pages = Math.ceil(n/size); page = Math.min(page, pages-1);
+      it.rows.forEach((r,i)=>{ r.style.display = (i>=page*size && i<(page+1)*size) ? '' : 'none'; });
+      bar.innerHTML = '<span>Showing '+(page*size+1)+'-'+Math.min(n,(page+1)*size)+' Of '+n+'</span><span class="pgb"><button type="button" data-a="p"'+(page===0?' disabled':'')+'>Prev</button><button type="button" data-a="n"'+(page>=pages-1?' disabled':'')+'>Next</button></span><label>Show <select>'+[10,50,100].map(v=>'<option'+(v===size?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'; };
+    bar.addEventListener('click', e=>{ const a = e.target.getAttribute && e.target.getAttribute('data-a'); if(a){ page += a==='n'?1:-1; draw(); } });
+    bar.addEventListener('change', e=>{ if(e.target.tagName==='SELECT'){ size = +e.target.value; page = 0; draw(); } });
+    draw();
+  });
+}
 function mobilizeTables(root){
   const phone = window.matchMedia('(max-width:700px)').matches;
   root.querySelectorAll('.tbl-wrap').forEach(w=>{
@@ -3336,7 +3355,7 @@ function collapsify(){
     apply(); sec.addEventListener('click', e=>{ if(e.target.closest('[data-show],button,a,input,select,.info')) return; COLL[key] = !COLL[key]; apply(); });
   });
 }
-function renderAll(){ TIPREG = {}; TIPN = 0; RENDER[ACTIVE](); if(ACTIVE==='clients') collapsify(); expandDom(document.getElementById('panel-'+ACTIVE)); mobilizeTables(document.getElementById('panel-'+ACTIVE)); }
+function renderAll(){ TIPREG = {}; TIPN = 0; RENDER[ACTIVE](); if(ACTIVE==='clients') collapsify(); expandDom(document.getElementById('panel-'+ACTIVE)); paginate(document.getElementById('panel-'+ACTIVE)); mobilizeTables(document.getElementById('panel-'+ACTIVE)); }
 function setTab(t){ ACTIVE = t; window.scrollTo(0,0); document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.id==='panel-'+t)); document.querySelectorAll('.tab-btn').forEach(x=>x.classList.toggle('active', x.dataset.tab===t)); renderAll(); window.scrollTo({ top:0 }); }
 function buildChrome(){
   document.getElementById('tabs').innerHTML = TABS.map(t=>'<button class="tab-btn" data-tab="'+t[0]+'">'+t[1]+'</button>').join('');
