@@ -248,6 +248,32 @@ table.tbl{width:100%;border-collapse:collapse;min-width:640px}
 .seg-l{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 10px 0 9px;font-weight:700}
 .seg button{background:none;border:none;color:var(--muted);font-size:12.5px;font-weight:700;padding:5px 14px;border-radius:999px}
 .seg button.on{background:var(--gold);color:var(--ink)}
+.seg button.on[data-show="all"]{background:var(--ink);color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.seg button.on[data-show="active"]{background:var(--gold);color:var(--ink)}
+.bh-top{display:flex;gap:36px;align-items:center;flex-wrap:wrap}
+.bh-gauge{position:relative;width:210px;height:210px;flex:none;margin:0 auto}
+.bh-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.bh-num b{font-size:64px;line-height:1;font-weight:800}
+.bh-num span{font-size:12px;color:#6b6554}
+.bh-num i{font-style:normal;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:4px 14px;margin-top:4px}
+.bh-rows{flex:1;min-width:280px;display:flex;flex-direction:column;gap:6px}
+.bh-row{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:10px 14px;border-radius:12px;border:1px solid transparent}
+.bh-row.on{background:rgba(212,166,60,.14);border-color:#D4A63C}
+.bh-l b{font-size:14px;font-weight:700}.bh-l em{font-style:normal;font-size:11.5px;color:#6b6554;margin-left:8px;font-weight:600}
+.bh-s{font-size:20px;font-weight:800;text-align:right}.bh-s small{font-size:11px;color:#6b6554;font-weight:600}
+.bh-bar{grid-column:1/3;height:8px;border-radius:999px;background:#EDE6D3;overflow:hidden}.bh-bar i{display:block;height:8px;border-radius:999px}
+.bh-detail{margin-top:16px;padding-top:14px;border-top:1px solid rgba(10,10,10,.1);display:flex;justify-content:space-between;gap:20px;font-size:14px;line-height:1.5}
+.bh-pts{font-size:12.5px;color:#6b6554;white-space:nowrap;text-align:right}
+@media(max-width:640px){.bh-detail{flex-direction:column}.bh-pts{text-align:left}}
+.fold{margin-top:14px;border-top:1px solid rgba(10,10,10,.1);padding-top:10px}
+.fold summary{cursor:pointer;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:'+';font-size:18px;color:#9a7415}
+.fold[open] summary::after{content:'\2212'}
+.jn2-exp{display:block;margin:14px auto 0;background:#0a0a0a;color:#D4A63C;border:none;border-radius:999px;padding:9px 22px;font:700 12.5px Montserrat,sans-serif;cursor:pointer}
+.sec.collap{cursor:pointer;position:relative;padding-right:36px}
+.sec.collap::after{content:'\2212';position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:20px;line-height:1;opacity:.55}
+.sec.collap.closed::after{content:'+'}
 .seg-note{font-size:11.5px;color:#cfcfc8;margin:-4px 28px 8px;max-width:1440px}
 @media (max-width:1100px){.hdr{flex-wrap:wrap}.hdr-right{margin-left:0;flex-wrap:wrap}.range-pills{flex-wrap:wrap}}
 .more-btn{margin-top:10px;padding:6px 14px;font-size:12.5px}
@@ -267,7 +293,8 @@ table.tbl{width:100%;border-collapse:collapse;min-width:640px}
 .foot{margin:40px 0 10px;padding-top:14px;border-top:1px solid rgba(10,10,10,.1);font-size:12px;color:var(--txt2)}
 .sec .seg{margin:0 0 0 auto;border-color:rgba(10,10,10,.18);padding:2px;text-transform:none;letter-spacing:0}
 .sec .seg button{color:#555;font-size:12px;padding:4px 13px}
-.sec .seg button.on{background:var(--ink);color:var(--gold)}
+.sec .seg button.on[data-show="all"]{background:var(--ink);color:var(--gold)}
+.sec .seg button.on[data-show="active"]{background:var(--gold);color:var(--ink)}
 .seg-note{font-size:12px;color:#8a6a12;margin:-6px 0 12px}
 .seg-bar{display:flex;justify-content:flex-end;margin-bottom:10px}
 
@@ -809,7 +836,7 @@ async function fetchTab(gid, pubIdOverride){
 /* Signed agreement dates, from the contracts. These win over the sheet. */
 /* The budget that is really running in Meta. It wins over the Clients tab, which still held the old $70. */
 const BUDGET_FIX = { c2c:{ budgetDay:42, schedule:[{ from:'2026-09-07', perDay:28 }, { from:'2026-12-18', perDay:42 }] }, phx:{ budgetDay:42, schedule:[{ from:'2026-10-07', perDay:28 }, { from:'2026-12-21', perDay:42 }] } };
-const applyBudgetFix = c => { const f = BUDGET_FIX[c.id]; if(f){ c.goals = Object.assign({}, c.goals, { budgetDay:f.budgetDay }); c.budgetSchedule = f.schedule; } if(c.id==='c2c') c.overheadMonthly = 259; /* 5% paid-media share of Jay's $5,185 overhead, as in the September P&L. The Clients tab holds the full amount. */ return c; };
+const applyBudgetFix = c => { const f = BUDGET_FIX[c.id]; if(f){ c.goals = Object.assign({}, c.goals, { budgetDay:f.budgetDay }); c.budgetSchedule = f.schedule; } if(c.id==='c2c'){ c.phase = 'Trust'; if(Array.isArray(c.services) && !c.services.some(x=>/sales consulting/i.test(x))) c.services = c.services.concat(['Sales Consulting']); if(c.offer && c.offer.elements && c.offer.elements.purchase) c.offer.elements.purchase = { status:'yes', note:'A call plus a $1 SmartCredit step before enrolling. The $1 shows how serious they are and helps them qualify further.' }; } if(c.id==='c2c') c.overheadMonthly = 259; /* 5% paid-media share of Jay's $5,185 overhead, as in the September P&L. The Clients tab holds the full amount. */ return c; };
 const AGREEMENT_FIX = { c2c:{ since:'2026-08-17', agreementStart:'2026-12-07', termMonths:6, termEnd:'2027-06-07', renewals:1, originalTerm:'Aug 17 To Nov 17, 2026' }, phx:{ since:'2026-10-07', agreementStart:'2026-10-07', termMonths:null, termText:'90 Days, Then Month To Month', endText:'Continues Month To Month After Jan 5, 2027', reviewDate:'2027-01-05', renewals:0 }, tbc:{ since:'2026-12-03', agreementStart:'2026-12-03', renewals:0 } };
 function clientFromRow(r){
   return {
@@ -885,7 +912,7 @@ function buildRawCampaigns(mads, opps, clientId, account, budgetDay, srcRe, ghlL
 /* Clarity "Overview" tab (one row per day, whole site) -> dashboard page-behavior rows */
 function buildRawClarity(co, clientId){
   const isoDate = v => { v=String(v||'').trim(); if(/^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0,10); const m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? m[3]+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0') : ''; };
-  return co.map(r=>({ date:isoDate(r.date), client:clientId, page:'Whole Website', device:'All', sessions:num(r.sessions), scrollDepth:num(r.avg_scroll_depth), engagementSec:num(r.active_time_sec),
+  return co.map(r=>({ date:isoDate(r.date), client:clientId, page:(clientId==='phx' ? 'Landing Page' : 'All Landing Pages'), device:'All', sessions:num(r.sessions), scrollDepth:num(r.avg_scroll_depth), engagementSec:num(r.active_time_sec),
     deadClickPct:num(r.dead_click), rageClickPct:num(r.rage_click), quickBackPct:num(r.quickback), scriptErrorPct:num(r.script_error) })).filter(r=>r.date);
 }
 /* The Boutique COO: one tab ("Meta Campaigns") with a row per account, campaign and day. */
@@ -1005,6 +1032,9 @@ async function loadLive(){
   await loadExtras((CONFIG.data||{}).gids, undefined, 'c2c');
   await loadExtras(((CONFIG.data||{}).tbc||{}).gids, ((CONFIG.data||{}).tbc||{}).pubId, null);
   await loadExtras(((CONFIG.data||{}).phx||{}).gids, ((CONFIG.data||{}).phx||{}).pubId, 'phx');
+  /* The ads tab has no ad set column, so borrow the ad set from the one-row-per-ad tab. */
+  { const asMap = {}; OUT.adInfo.forEach(r=>{ const k = r.client+'|'+r.campaign+'|'+r.ad; if(r.adSet && !asMap[k]) asMap[k] = r.adSet; });
+    OUT.ads.forEach(r=>{ if(!r.adSet){ const nm = /^Static \| V2 \| Coaches \(Nov 18/.test(r.ad) ? 'Static | V3 | Coaches' : r.ad; const v = asMap[r.client+'|'+r.campaign+'|'+nm]; if(v) r.adSet = v; } }); }
   const stat = {};
   OUT.ads.forEach(a=>{ if(a.cstatus) stat[a.client+'|'+a.campaign] = (stat[a.client+'|'+a.campaign]==='Active' || a.cstatus==='Active') ? 'Active' : 'Paused'; });
   OUT.campStatus = stat;
@@ -1911,11 +1941,16 @@ function bizHealth(z, ranked, b){
 function bizHealthHtml(z, ranked, b){
   const H = bizHealth(z, ranked, b); if(H.score==null) return '';
   const sc = H.score, tc = sc>=85?'#C9962B':sc>=70?'#2E9E6B':sc>=50?'#E08A2E':'#D6453D', tn = sc>=85?'Excellent':sc>=70?'Good':sc>=50?'Average':'Poor';
-  let h = '<div class="sec">Business Health Score <span class="hint">'+esc(b.label)+'. Missing data is left out and the other categories take its weight.</span></div><div class="card"><div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap"><div style="text-align:center;min-width:140px"><div style="font-size:54px;font-weight:800;line-height:1;color:'+tc+'">'+sc+'</div><div class="small muted">out of 100</div><span class="flag" style="background:'+tc+';color:#fff;margin-top:6px;display:inline-block">'+tn+(H.early?' · Early Read':'')+'</span><div class="small muted" style="margin-top:8px">Data coverage '+Math.round(H.coverage)+'% of the full scoring weight</div></div><div style="flex:1;min-width:280px">';
-  h += H.cats.slice().sort((x,y)=>(y.v==null?-1:y.v)-(x.v==null?-1:x.v)).map(x=>{ const v = x.v==null ? null : Math.round(x.v), c2 = v==null?'#9aa0a6':v>=85?'#C9962B':v>=70?'#2E9E6B':v>=50?'#E08A2E':'#D6453D';
-    return '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px"><b>'+x.k+' <span class="muted">(Weight '+x.w+'%'+(v!=null?' · Counts '+x.eff.toFixed(1)+'%':'')+')</span></b><b style="color:'+c2+'">'+(v==null?'No Data':v+' / 100')+'</b></div><div class="bar-track" style="height:8px"><div class="bar-fill" style="width:'+(v||0)+'%;background:'+c2+'"></div></div><div class="small muted">'+esc(x.d)+'</div></div>'; }).join('');
-  return h+'</div></div></div>';
+  const C = 2*Math.PI*84, cats = H.cats.slice().sort((x,y)=>(y.v==null?-1:y.v)-(x.v==null?-1:x.v));
+  const lowest = cats.reduce((m,x,i)=> x.v!=null && (m<0 || x.v<cats[m].v) ? i : m, -1);
+  let h = '<div class="sec">Business Health Score <span class="hint">'+esc(b.label)+'</span></div><div class="card bh"><div class="bh-top"><div class="bh-gauge"><svg width="210" height="210" viewBox="0 0 210 210" role="img" aria-label="Business health score '+sc+' out of 100"><circle cx="105" cy="105" r="84" fill="none" stroke="#EDE6D3" stroke-width="18"/><circle cx="105" cy="105" r="84" fill="none" stroke="'+tc+'" stroke-width="18" stroke-linecap="round" stroke-dasharray="'+(C*sc/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 105 105)"/></svg><div class="bh-num"><b style="color:'+tc+'">'+sc+'</b><span>Out Of 100</span><i style="background:'+tc+'">'+tn+(H.early?' · Early Read':'')+'</i></div></div><div class="bh-rows">';
+  h += cats.map((x,i)=>{ const v = x.v==null ? null : Math.round(x.v), c2 = v==null?'#9aa0a6':v>=85?'#C9962B':v>=70?'#2E9E6B':v>=50?'#E08A2E':'#D6453D', pts = x.v==null ? '' : 'Counts '+x.eff.toFixed(1)+' of '+x.w+' Points';
+    return '<button type="button" class="bh-row'+(i===lowest?' on':'')+'" data-k="'+esc(x.k)+'" data-d="'+esc(x.d)+'" data-p="'+esc(pts)+'" onclick="bhPick(this)"><span class="bh-l"><b>'+esc(x.k)+'</b><em>Weight '+x.w+'%</em></span><span class="bh-s" style="color:'+c2+'">'+(v==null?'No Data':v)+'<small>'+(v==null?'':' / 100')+'</small></span><span class="bh-bar"><i style="width:'+(v||0)+'%;background:'+c2+'"></i></span></button>'; }).join('');
+  const sel = lowest>=0 ? cats[lowest] : null;
+  h += '</div></div><div class="bh-detail"><div><b>'+(sel?esc(sel.k):'')+'.</b> <span>'+(sel?esc(sel.d):'')+'</span></div><div class="bh-pts">'+(sel&&sel.v!=null?'Counts '+sel.eff.toFixed(1)+' of '+sel.w+' Points':'')+'</div></div></div>';
+  return h;
 }
+window.bhPick = el => { const root = el.closest('.bh'); if(!root) return; root.querySelectorAll('.bh-row').forEach(r=>r.classList.toggle('on', r===el)); const d = root.querySelector('.bh-detail'); d.querySelector('b').textContent = el.dataset.k+'.'; d.querySelector('span').textContent = el.dataset.d; d.querySelector('.bh-pts').textContent = el.dataset.p; };
 
 function tierBadge(res, big){
   const t = res.tier;
@@ -2020,7 +2055,6 @@ function renderOverview(){
     + kpi('Effective Hourly Rate', z.effRate!=null?fmt.usd(z.effRate,0)+'/hr':'—', 'Floor '+fmt.usd(T.hourlyFloor)+' · Standard '+fmt.usd(T.hourlyBase), { learn:'eff', cls: z.effRate==null?'':(z.effRate>=T.hourlyBase?'good':z.effRate>=T.hourlyFloor?'avg':'poor') })
     + '</div>';
 
-  h += bizHealthHtml(z, ranked, b);
   h += '<div class="sec">Results We Delivered For Clients <span class="hint">'+esc(b.label)+'</span></div><div class="grid g6">'
     + kpi('Revenue Generated', z.hasRevenue?fmt.usd(z.genRevenue):'Not Tracked', 'For clients tracking revenue', { cls:'gold' })
     + kpi('Blended ROAS', z.blendedRoas!=null?fmt.dec(z.blendedRoas,2)+'x':'—', 'Revenue ÷ ad spend', { learn:'roas', cls: z.blendedRoas==null?'':(z.blendedRoas>=1?'good':'poor') })
@@ -2046,6 +2080,7 @@ function renderOverview(){
   h += moreList(A.map(alertRow), 3, 'div');
   h += '</div></div>';
 
+  h += bizHealthHtml(z, ranked, b);
   h += '<div class="sec">Trends</div><div class="grid g2">'
     + '<div class="card"><h3>Cost Per Acquisition By Client (Weekly) '+learnIcon('cpa')+'</h3><div class="chart-box tall"><canvas id="ch-ov-trend"></canvas></div></div>'
     + '<div class="card"><h3>Collected vs Monthly Expenses</h3><div class="chart-box tall"><canvas id="ch-ov-cash"></canvas></div></div></div>';
@@ -2109,7 +2144,7 @@ let SNAP_SORT = 'best';
 /* One snapshot entry per ad account for clients that keep accounts apart (The Boutique COO), one per client otherwise. */
 /* Active / All switch. It lives inside each section, on the far right. */
 function showToggle(){ return '<span class="seg" title="Active = only campaigns switched on in Meta. All = everything."><button data-show="active"'+(SHOW==='active'?' class="on"':'')+'>Active</button><button data-show="all"'+(SHOW==='all'?' class="on"':'')+'>All</button></span>'; }
-const showNote = () => (SHOW==='active' && DATA) ? (!statusKnown() ? '<div class="seg-note">Campaign Status Has Not Synced Yet, So Active Still Shows Everything.</div>' : '<div class="seg-note">Active Only: spend and results from paused campaigns are left out. Switch to All for the full account total.</div>') : '';
+const showNote = () => '';
 function snapEntries(list){
   const out = [];
   list.forEach(c=>{
@@ -2218,10 +2253,10 @@ function renderClientDetail(c){
     + '<div>'+row('Business',esc(c.name))+row('Legal Name',esc(c.legal))+row('Type',esc(c.type))+row('Industry',esc(c.industry))+row('Owner / Contact',esc(c.owner)+(c.ownerRole?' ('+esc(c.ownerRole)+')':''))+row('Website',esc((ACCT && c.websiteByAccount && c.websiteByAccount[ACCT]) || c.website))+row('How We Communicate',esc(c.channel))+'</div>'
     + '<div>'+row('Client Since',c.since?fmt.date(c.since):null)+row('Current Agreement Start',c.agreementStart?fmt.date(c.agreementStart):null)+row('Agreement Term',c.termText?esc(c.termText):c.termMonths?c.termMonths+' Months':null)+row('Agreement End',c.termEnd?fmt.date(c.termEnd):(c.endText||null))+row('Renewals',c.renewals!=null?(c.renewals===0?'0 (First Term)':c.renewals+(c.renewals===1?' Time':' Times')):null)+(c.originalTerm?row('Original Term',esc(c.originalTerm)):'')+row('Next Review',c.reviewDate?fmt.date(c.reviewDate)+(isNaN(left)?'':' ('+left+' days)'):null)+row('Plan Phase',esc(c.planPhase))+row('Confidence Phase',c.phase?esc(c.phase)+'<details style="margin-top:6px"><summary class="small" style="cursor:pointer">What The Phases Mean</summary><div class="small muted" style="margin-top:6px;line-height:1.5"><b>Curiosity:</b> Interested, still learning what we do. <b>Readiness:</b> Ready to start, wants a clear plan. <b>Uncertainty:</b> Launched, waiting on results and unsure. <b>Doubt/Hope:</b> Results are slow, wants proof it will work. <b>Trust:</b> Seeing results and believes in the process. <b>Confidence:</b> Sure of the work and open to growing it.</div></details>'+learnIcon('curve'):null)+row('Dashboard',esc(c.dashboardUrl))+row('Average Customer Value',c.customerValue?fmt.usd(c.customerValue):(function(){ const aa = aggCamp(rowsFor('campaigns',c.id,allTimeBounds())); return aa.cust>0 && aa.revenue>0 ? fmt.usd(aa.revenue/aa.cust)+' (Measured From Ads Manager)' : null; })())+'</div>'
     + '<div>'+row('Billing Model',bl.model==='hourly'?'Hourly at '+fmt.usd(bl.hourlyRate)+'/hr':bl.model==='internal'?'Internal':bl.model==='retainer+hours'?'Hourly Flexible ('+fmt.usd(bl.fee)+' for '+bl.includedHours+' hrs, extra hrs '+fmt.usd(bl.blockPrice)+' each, monthly cap '+fmt.usd(bl.cap)+')':'Retainer')+row('Monthly Fee',bl.fee?fmt.usd(bl.fee):null)+(/hours|hourly/.test(bl.model||'')?row('Included Hours',bl.includedHours?bl.includedHours+' per month':null)+row('Extra Hours',bl.blockHours?bl.blockHours+'-hour block for '+fmt.usd(bl.blockPrice)+' (paid first)':null)+row('Monthly Cap',bl.cap?fmt.usd(bl.cap):null):'')+row('Ad Accounts',(c.accounts||[]).map(x=>esc(x.platform+': '+x.name)).join('<br>')||null)+row('Services',(c.services||[]).map(esc).join('<br>')||null)+'</div></div>'
-    + '<div style="margin-top:14px"><div class="kpi-label">What We Track</div><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">'+trackFlags(c)+'</div></div>'
-    + ((c.notes||[]).length?'<div style="margin-top:14px"><div class="kpi-label">Rules & Notes</div><ul class="todo" style="margin-top:8px">'+c.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul></div>':'')
+    + '<details class="fold"><summary>What We Track</summary><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">'+trackFlags(c)+'</div></details>'
+    + ((c.notes||[]).length?'<details class="fold"><summary>Rules & Notes</summary><ul class="todo" style="margin-top:8px">'+c.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul></details>':'')
     + (function(){ const all = changeLogFor(c); if(!all.length) return ''; const tot = all.length;
-        return '<div style="margin-top:14px"><div class="kpi-label">Change Log (The Numbers Match The Red Markers On The Trend Charts)</div><ul class="todo" style="margin-top:8px">'+all.slice(0,12).map((r,k)=>'<li><b>#'+(tot-k)+' · '+fmt.short(r.date)+'</b>'+(r.area?' · '+esc(r.area):'')+': '+esc(r.note)+'</li>').join('')+'</ul></div>'; })()+'</div>';
+        return '<details class="fold"><summary>Change Log</summary><div class="small muted" style="margin-top:6px">The numbers match the red markers on the trend charts.</div><ul class="todo" style="margin-top:8px">'+all.slice(0,12).map((r,k)=>'<li><b>#'+(tot-k)+' · '+fmt.short(r.date)+'</b>'+(r.area?' · '+esc(r.area):'')+': '+esc(r.note)+'</li>').join('')+'</ul></details>'; })()+'</div>';
 
   /* health */
   h += '<div class="sec" id="cd-health">Health Score <span class="hint">Rated: '+esc(s.tier.label)+'</span></div>';
@@ -2437,6 +2472,7 @@ function renderJourney(c, sc){
   h += '<div class="jn2-pills">'+['poor','avg','good','none'].map(k=>'<span class="jn2-pill" style="--c:'+col[k]+'"><i></i>'+cnt(k)+' '+lab[k]+'</span>').join('')+'</div>';
   h += '<div class="jn2-phases">'+phaseNames.map((p,k)=>{ const c0 = nodes.filter((_,i)=>phaseOf(i)===k).length; return c0?'<div style="flex:'+c0+'"><span>'+p+'</span></div>':''; }).join('')+'</div>';
   h += '<div class="jn2-track">'+R.map((r,i)=>'<button class="jn2-st'+(i===0?' on':'')+'" style="--c:'+col[r.st]+'" onclick="jn2Go(\''+uid+'\','+i+')"><span class="jn2-c">'+(i+1)+'</span><span class="jn2-nm">'+esc(r.name)+'</span><span class="jn2-sm">'+esc(lab[r.st])+'</span></button>').join('')+'</div>';
+  h += '<button type="button" class="jn2-exp" onclick="jn2Toggle(\''+uid+'\')">Expand</button><div class="jn2-more" style="display:none">';
   h += R.map((r,i)=>{ const pv = i>0?R[i-1]:null, nx = i<N-1?R[i+1]:null;
     return '<div class="jn2-panel" data-i="'+i+'" style="--c:'+col[r.st]+(i?';display:none':'')+'"><div class="jn2-head"><div><div class="jn2-eye">Stage '+(i+1)+' Of '+N+' · '+phaseNames[phaseOf(i)]+'</div><div class="jn2-title">'+esc(r.name)+'</div></div><span class="jn2-badge">'+esc(lab[r.st])+'</span></div>'
       + '<div class="jn2-line">'+esc(r.note)+'</div>'
@@ -2446,11 +2482,13 @@ function renderJourney(c, sc){
   const bad = R.map((r,i)=>({r,i})).filter(x=>x.r.st==='poor'||x.r.st==='avg').sort((x,y)=>(x.r.st==='poor'?0:1)-(y.r.st==='poor'?0:1)||x.i-y.i);
   h += '<div class="jn2-sum"><div class="jn2-sumh">Summary</div><div class="jn2-sumrow"><div><b>'+cnt('good')+' Of '+N+'</b> Stages On Track</div><div><b>How They Connect.</b> Each stage feeds the next, so a weak early stage lowers what every later stage can reach.</div></div>'
     + '<div class="jn2-start"><b>Start With</b>'+(bad.length?bad.slice(0,3).map((x,k)=>'<div>'+(k+1)+'. '+esc(x.r.name)+' · '+esc(lab[x.r.st])+'. '+esc(todo(x.r,x.i))+'</div>').join(''):'<div>Nothing needs attention right now.</div>')+'</div>'
-    + (bad.length && bad[0].i<N-1 ? '<div class="jn2-impact"><b>Potential Downstream Impact.</b> Fixing '+esc(bad[0].r.name)+' lifts '+(N-1-bad[0].i)+' stage'+(N-1-bad[0].i>1?'s':'')+' after it.</div>':'')+'</div></div>';
+    + (bad.length && bad[0].i<N-1 ? '<div class="jn2-impact"><b>Potential Downstream Impact.</b> Fixing '+esc(bad[0].r.name)+' lifts '+(N-1-bad[0].i)+' stage'+(N-1-bad[0].i>1?'s':'')+' after it.</div>':'')+'</div></div></div>';
   return h;
 }
 window.jn2Go = jn2Go;
-function jn2Go(uid,i){ const r = document.getElementById(uid); if(!r) return; const n = +r.dataset.n; if(i<0||i>=n) return;
+function jn2Toggle(uid, force){ const r = document.getElementById(uid); if(!r) return; const m = r.querySelector('.jn2-more'), b = r.querySelector('.jn2-exp'); const open = force!=null ? force : m.style.display==='none'; m.style.display = open?'':'none'; if(b) b.textContent = open?'Minimize':'Expand'; }
+window.jn2Toggle = jn2Toggle;
+function jn2Go(uid,i){ const r = document.getElementById(uid); if(!r) return; const n = +r.dataset.n; if(i<0||i>=n) return; jn2Toggle(uid,true);
   r.querySelectorAll('.jn2-panel').forEach(p=>p.style.display = (+p.dataset.i===i)?'':'none');
   r.querySelectorAll('.jn2-st').forEach((s,k)=>s.classList.toggle('on',k===i)); }
 
@@ -2548,7 +2586,7 @@ function renderBehavior(c, b){
     + K('Script Errors', fmt.pct(t.errors,1), 'Starter under '+B.scriptErrorPct+'%'+errNote,'scripterr',cl(t.errors,B.scriptErrorPct,B.scriptErrorPct*2,false))
     + (hasDev ? K('Mobile Share', fmt.pct(t.mobile,0), 'Of all sessions') : K('Device Split', 'Not Connected', 'Clarity feed has no device split yet'))
     + '</div>';
-  const pg = clarityPages(c.id,b), cv = pageList(c.id,b); if(errNote) pg.forEach(p=>{ if(p.page==='Whole Website') p.errors = t.errors; });
+  const pg = clarityPages(c.id,b), cv = pageList(c.id,b); if(errNote) pg.forEach(p=>{ if(/landing page/i.test(p.page)) p.errors = t.errors; });
   h += '<div class="tbl-wrap" style="margin-top:14px"><table class="tbl"><thead><tr><th>Page</th><th class="num">Sessions</th><th class="num">Scroll Depth</th><th class="num">Engagement Time</th><th class="num">Dead Clicks</th><th class="num">Rage Clicks</th><th class="num">Quick-Backs</th><th class="num">Script Errors</th><th>Verdict</th></tr></thead><tbody>'
     + pg.map(p=>{ const bad = [p.scroll<B.scrollDepthPct*.7, p.dead>B.deadClickPct*1.6, p.rage>B.rageClickPct*1.75, p.quick>B.quickBackPct*1.5, p.errors>B.scriptErrorPct*2].filter(Boolean).length; const warn = [p.scroll<B.scrollDepthPct, p.engage<B.engagementSec, p.dead>B.deadClickPct, p.rage>B.rageClickPct, p.quick>B.quickBackPct, p.errors>B.scriptErrorPct].filter(Boolean).length;
       const cell = (v,g,m,hb,f) => '<td class="num"><span class="flag '+cl(v,g,m,hb)+'">'+f+'</span></td>';
@@ -2580,13 +2618,27 @@ function renderLeadOps(c, b){
     + '</div>';
   return h;
 }
+/* When the ads ran and when they stopped, read from the daily spend. A day with no spend while the account is live is a stop. */
+function deliveryTimeline(c){
+  const rows = rowsFor('campaigns', c.id, null).filter(r=>r.date); if(!rows.length) return '';
+  const by = {}; rows.forEach(r=>{ by[r.date] = (by[r.date]||0) + (r.spend||0); });
+  const first = Object.keys(by).filter(d=>by[d]>0).sort()[0]; if(!first) return '';
+  const end = iso(addDays(TODAY,-1)); if(first>end) return '';
+  const runs = []; for(let d=parseISO(first); iso(d)<=end; d=addDays(d,1)){ const k = iso(d), on = (by[k]||0)>0, last = runs[runs.length-1]; if(last && last.on===on){ last.to = k; last.days++; } else runs.push({ on, from:k, to:k, days:1 }); }
+  const log = changeLogFor(c), why = r => { const m = log.find(x=>x.date>=iso(addDays(parseISO(r.from),-1)) && x.date<=iso(addDays(parseISO(r.to),1)) && /payment|declin|billing|card|disapprov|restrict/i.test((x.note||'')+' '+(x.area||''))); return m ? m.note : null; };
+  const stops = runs.filter(r=>!r.on), downDays = sum(stops,r=>r.days);
+  let h = '<div class="card" style="margin-top:14px"><div class="kpi-label">Delivery Timeline</div><div class="small muted" style="margin:4px 0 10px">'+(stops.length ? 'Stopped '+stops.length+' time'+(stops.length>1?'s':'')+' · '+downDays+' day'+(downDays>1?'s':'')+' with no spend' : 'Ran every day with no stops')+'</div><ul class="todo">';
+  h += runs.slice().reverse().slice(0,10).map(r=>{ const rg = r.from===r.to ? fmt.short(parseISO(r.from)) : fmt.short(parseISO(r.from))+' To '+fmt.short(parseISO(r.to)); const w = r.on ? null : why(r);
+    return '<li>'+(r.on ? '<b style="color:#2E9E6B">Ran</b> '+rg+' <span class="muted">('+r.days+' day'+(r.days>1?'s':'')+')</span>' : '<b style="color:#D6453D">Stopped</b> '+rg+' <span class="muted">('+r.days+' day'+(r.days>1?'s':'')+' with no spend'+(w?' · Logged: '+esc(w):' · Reason not recorded')+')</span>')+'</li>'; }).join('');
+  return h+'</ul></div>';
+}
 function renderAccountHealth(c){
   const hi = healthItems(c.id);
   let h = '<div class="sec" id="cd-account">Account Health '+learnIcon('acct')+' <span class="hint">Checks that can quietly stop ads</span></div>';
-  if(!hi.length) return h+'<div class="card empty-state">No account health data yet. Once connected this shows payment, disapproved ads, learning, budget limits and tracking.</div>';
+  if(!hi.length) return h+'<div class="card empty-state">No account health data yet. Once connected this shows payment, disapproved ads, learning, budget limits and tracking.</div>'+deliveryTimeline(c);
   h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Check</th>'+(c.accounts&&c.accounts.length>1?'<th>Account</th>':'')+'<th>Status</th><th>Detail</th></tr></thead><tbody>'
     + hi.map(x=>'<tr class="row-'+(x.status==='Problem'?'poor':x.status==='Warning'?'avg':'good')+'"><td><b>'+esc(x.item)+'</b></td>'+(c.accounts&&c.accounts.length>1?'<td>'+esc(x.account)+'</td>':'')+'<td><span class="flag '+(x.status==='Problem'?'poor':x.status==='Warning'?'avg':'good')+'">'+esc(x.status)+'</span></td><td class="muted">'+esc(x.detail)+'</td></tr>').join('')+'</tbody></table></div>';
-  return h;
+  return h + deliveryTimeline(c);
 }
 
 /* The Numbers: the top 10 metrics for this client, in priority order. Campaign delivery stats live in The Ads chapter. */
@@ -3270,7 +3322,21 @@ function mobilizeTables(root){
     w.classList.toggle('rankt', heads[0]==='Rank');
   });
 }
-function renderAll(){ TIPREG = {}; TIPN = 0; RENDER[ACTIVE](); expandDom(document.getElementById('panel-'+ACTIVE)); mobilizeTables(document.getElementById('panel-'+ACTIVE)); }
+/* Every section on a client dashboard can be minimized. Taps on the header toggle it; the choice is remembered while the page stays open. */
+const COLL = {};
+function collapsify(){
+  const panel = document.getElementById('panel-clients'); if(!panel) return;
+  panel.querySelectorAll('.sec').forEach(sec=>{
+    if(!sec.id || sec.dataset.cl) return; sec.dataset.cl = '1';
+    const kids = []; let n = sec.nextElementSibling; while(n && !n.classList.contains('sec') && !n.classList.contains('chapter')){ kids.push(n); n = n.nextElementSibling; }
+    if(!kids.length) return;
+    const body = document.createElement('div'); body.className = 'sec-body'; sec.after(body); kids.forEach(k=>body.appendChild(k));
+    sec.classList.add('collap'); const key = (typeof CURRENT!=='undefined'?CURRENT:'')+':'+sec.id;
+    const apply = () => { const off = !!COLL[key]; body.style.display = off ? 'none' : ''; sec.classList.toggle('closed', off); };
+    apply(); sec.addEventListener('click', e=>{ if(e.target.closest('[data-show],button,a,input,select,.info')) return; COLL[key] = !COLL[key]; apply(); });
+  });
+}
+function renderAll(){ TIPREG = {}; TIPN = 0; RENDER[ACTIVE](); if(ACTIVE==='clients') collapsify(); expandDom(document.getElementById('panel-'+ACTIVE)); mobilizeTables(document.getElementById('panel-'+ACTIVE)); }
 function setTab(t){ ACTIVE = t; window.scrollTo(0,0); document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.id==='panel-'+t)); document.querySelectorAll('.tab-btn').forEach(x=>x.classList.toggle('active', x.dataset.tab===t)); renderAll(); window.scrollTo({ top:0 }); }
 function buildChrome(){
   document.getElementById('tabs').innerHTML = TABS.map(t=>'<button class="tab-btn" data-tab="'+t[0]+'">'+t[1]+'</button>').join('');
@@ -3330,10 +3396,10 @@ function startLoading(){
   const ring = document.getElementById('ring-progress'), pct = document.getElementById('load-pct'), txt = document.getElementById('load-text');
   const steps = ['Opening Command Center','Reading Client Data','Scoring Performance','Building Dashboards'];
   let p = 0; const dataP = loadData(); let done = false; const fontsP = (document.fonts && document.fonts.ready) ? document.fonts.ready.catch(()=>{}) : Promise.resolve(); Promise.all([dataP, Promise.race([fontsP, new Promise(r=>setTimeout(r,1500))])]).then(()=>done=true);
-  let T = 3600; try { T = Math.min(4800, Math.max(3200, Number(localStorage.getItem('zkc_lt')) || 3600)); } catch(e){}
+  let T = 6000; try { T = Math.min(9000, Math.max(3500, Number(localStorage.getItem('zkc_lt')) || 6000)); } catch(e){}
   const t0 = Date.now();
   dataP.finally(()=>{ try { localStorage.setItem('zkc_lt', String(Date.now()-t0)); } catch(e){} });
-  const iv = setInterval(()=>{ const el = Math.min(1, (Date.now()-t0)/T), eased = el<.5 ? 2*el*el : 1-Math.pow(-2*el+2,2)/2, want = eased*100; p = done ? Math.max(p, want) : Math.max(p, Math.min(want, 99)) + (want>=99 && p>=99 ? .01 : 0); if(!done && p>99.6) p=99.6; if(p>100) p=100; if(done && el>=1) p=100; ring.style.strokeDashoffset = 565.5*(1-p/100); pct.textContent = Math.round(p)+'%'; txt.textContent = steps[Math.min(3,Math.floor(p/26))];
+  const iv = setInterval(()=>{ const el = Date.now()-t0; if(!(done && el>=2800)){ const base = Math.min(86, el/T*86), crawl = el>T ? Math.min(11, (el-T)/1000*1.5) : 0; p = Math.max(p, Math.min(97, base+crawl)); } else { p = Math.min(100, p + Math.max(.6, (100-p)*.08)); } ring.style.strokeDashoffset = 565.5*(1-p/100); pct.textContent = Math.round(p)+'%'; txt.textContent = steps[Math.min(3,Math.floor(p/26))];
     if(p>=100){ clearInterval(iv); document.getElementById('dashboard').classList.add('show'); try{ buildChrome(); renderAll(); } catch(err){ console.error(err); const bn = document.createElement('div'); bn.style.cssText='background:#D6453D;color:#fff;padding:12px 18px;font:600 13px Montserrat,sans-serif;position:sticky;top:0;z-index:9999'; bn.textContent='Something Failed While Drawing This Page: '+(err && err.message || err); document.getElementById('dashboard').prepend(bn); } ls.classList.add('hidden'); setInterval(async()=>{ if(CONFIG.data.sheetId){ await loadData(); renderAll(); } }, CONFIG.data.refreshMinutes*60000); } }, 30);
 }
 function tryPw(){ const v = document.getElementById('pw-input').value.trim(); if(v.toLowerCase()===CONFIG.brand.access.toLowerCase()){ sessionStorage && 0; startLoading(); } else { document.getElementById('pw-error').classList.add('show'); document.getElementById('pw-card').classList.add('shake'); setTimeout(()=>document.getElementById('pw-card').classList.remove('shake'),500); } }
