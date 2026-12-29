@@ -916,6 +916,7 @@ function buildRawCampaigns(mads, opps, clientId, account, budgetDay, srcRe, ghlL
     const raw = w.map(x=> sum>0 ? total*x/sum : total/items.length), base = raw.map(Math.floor); let left = total - base.reduce((a,b)=>a+b,0);
     raw.map((x,i)=>[x-base[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{ if(left>0){ base[i]++; left--; } }); return base;
   };
+  window.GHL_DAY = byDay;
   const days = {}; rows.forEach(r=>{ (days[r.date] = days[r.date]||[]).push(r); });
   Object.keys(byDay).forEach(day=>{
     const items = days[day]; if(!items) return; // no ad rows that day: not attributable to a campaign
@@ -2318,7 +2319,8 @@ function renderClientDetail(c){
       const ms2 = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), hm = sum(rowsFor('hours',c.id,{start:ms2,end:TODAY}),r=>r.hours), inc = (c.billing||{}).includedHours;
       if(inc) res.push(kpi('Hours Used', fmt.hrs(hm), 'Of '+inc+' included this month', { cls: hm>=inc?'avg':'' })); }
     const rows6 = arr => { let o=''; for(let k=0;k<arr.length;k+=6){ o += '<div class="grid g6" style="'+(k?'margin-top:14px':'')+'">'+arr.slice(k,k+6).join('')+'</div>'; } return o; };
-    h += '<div class="sec" id="cd-numbers">The Numbers <span class="hint">'+esc(b.label)+'</span></div>'+top8(c, res, sw, sw1);
+    const dg = '';
+    h += '<div class="sec" id="cd-numbers">The Numbers <span class="hint">'+esc(b.label)+dg+'</span></div>'+top8(c, res, sw, sw1);
     /* trends */
     h += '<div class="sec" id="cd-trends">Trends</div><div class="grid g2"><div class="card"><h3>'+(isShopView(c)?'Weekly Purchases & Cost Per Purchase':'Weekly Leads & Cost Per Lead')+'</h3><div class="chart-box tall"><canvas id="ch-cd-trend"></canvas></div></div><div class="card"><h3>Weekly Frequency & CTR '+learnIcon('frequency')+'</h3><div class="chart-box tall"><canvas id="ch-cd-freq"></canvas></div></div></div>';
     /* campaigns */
@@ -3403,7 +3405,6 @@ function stamp(){
   const live = !!CONFIG.data.sheetId;
   window.__diagTxt = () => window.GHL_DIAG ? ' · Build '+GHL_DIAG.build+' · CRM rows '+GHL_DIAG.opps+' · with contact date '+GHL_DIAG.withDate : '';
   document.getElementById('data-badge').innerHTML = live ? '<span class="live-badge" title="The data is pulled four times a day"><span class="live-dot"></span>Data Updated '+(DATA.syncedAt||DATA.loadedAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' · Updates At '+CONFIG.data.syncTimes.join(' And ')+'</span>' : '<span class="sample-badge">Sample Data</span>';
-  document.getElementById('data-badge').insertAdjacentHTML('beforeend','<span style="opacity:.7;font-size:11px">'+__diagTxt()+'</span>');
   const n = document.getElementById('sample-note'); n.style.display = live?'none':'block';
   n.innerHTML = '<b>Sample Data.</b> These numbers are made up so you can see how everything works. They disappear the moment the Master Sheet is connected. Client names, plans and goals are real.';
 }
