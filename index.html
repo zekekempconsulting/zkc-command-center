@@ -1144,7 +1144,16 @@ function rangeBounds(r = RANGE){
 function inRange(dateStr, b){ const d = parseISO(dateStr); return d>=b.start && d<=b.end; }
 /* Accounts that run both lead campaigns and purchase campaigns (Monkee's) are split by campaign kind so leads and sales never blend. */
 let KIND = null;
-const campKind = n => /catalog|sales|purchase|shop/i.test(n||'') ? 'sales' : 'lead';
+const _kindCache = { n:-1, m:{} };
+const campKind = n => {
+  const byName = /catalog|sales|purchase|shop/i.test(n||'') ? 'sales' : 'lead';
+  /* Check what the campaign actually produced, so a name never flips a lead campaign into sales (or the reverse). */
+  const rows = (typeof DATA!=='undefined' && DATA.campaigns) || [];
+  if(_kindCache.n !== rows.length){ _kindCache.n = rows.length; _kindCache.m = {}; rows.forEach(r=>{ const t = _kindCache.m[r.campaign] || (_kindCache.m[r.campaign] = { leads:0, sales:0 }); t.leads += (r.leads||0); t.sales += (r.customers||0) + (r.revenue>0?1:0) + (r.addToCart||0)*0; }); }
+  const t = _kindCache.m[n];
+  if(t){ if(byName==='sales' && t.leads>0 && t.sales===0) return 'lead'; if(byName==='lead' && t.sales>0 && t.leads===0) return 'sales'; }
+  return byName;
+};
 function withKind(k, fn){ const o = KIND; KIND = k; try { return fn(); } finally { KIND = o; } }
 function isMixed(c){ const s = metricSetsFor(c); return s.includes('leadgen') && s.includes('purchase'); }
 /* A campaign counts as on unless Meta said it is off. Campaigns with no status yet stay in, so nothing vanishes before the sync is updated. */
@@ -1153,6 +1162,7 @@ const campOn = (cid, camp) => ((DATA.campStatus||{})[cid+'|'+camp]) !== 'Paused'
 const statusKnown = () => Object.keys(DATA.campStatus||{}).length > 0;
 const acctOf = c => (AF && AF.cid===c.id) ? AF.acct : ((ACCT && c.id===CURRENT) ? ACCT : null);
 function rowsFor(table, cid, b){
+  if(table==='hours' && b && b.end && b.end>=addDays(TODAY,-1) && b.end<TODAY) b = Object.assign({}, b, { end: TODAY });   /* hours are logged by hand, so today's rows count right away */
   const ACCTX = (AF && AF.cid===cid) ? AF.acct : ((ACCT && cid && cid===CURRENT && ACTIVE==='clients') ? ACCT : null);
   let r = DATA[table].filter(x => (!cid || x.client===cid) && (!b || inRange(x.date,b)));
   if(ACCTX){
@@ -1404,7 +1414,7 @@ function scoreClient(cid, range = RANGE){
     if(((cf && cf.ratio>1.4) || (vf && vf.ratio<.5)) && (key==='excellent'||key==='good')) key = 'average'; }   /* cost 1.4x over goal or lead pace under 50% caps the rating */
   { const nRes = isShopView(c) ? a.cust : a.leads; if(nRes<5 || dd<7){ if(key==='excellent') key = 'good'; out.earlyRead = true; } }
   out.tier = out.earlyRead ? Object.assign({}, TIERS[key], { label:'Early Read', desc:'Too few results or days to call this yet. The score is a first read and is capped at Good.' }) : TIERS[key]; out.minFactor = minS; out.used = F.length;
-  out.byLoss = F.filter(f=>f.score<100).sort((x,y)=>(y.weight*(100-y.score))-(x.weight*(100-x.score)));  /* biggest gap = most points lost */
+  out.byLoss = F.filter(f=>f.status!=='good').sort((x,y)=>(y.weight*(100-y.score))-(x.weight*(100-x.score)));  /* biggest gap = most points lost */
   out.holdBack = F.filter(f=>f.score<85).sort((x,y)=>(y.weight*(100-y.score))-(x.weight*(100-x.score)));  /* ranked by points lost (weight x gap), not lowest raw score */
   return out;
 }
@@ -2263,7 +2273,7 @@ function renderSnapshot(){
   h += '<div class="grid g3">'+list.map(x=>cardFor(x.c,x.acct,x.s)).join('')+'</div>';
   const Y = '<span class="flag good">Yes</span>', N = '<span class="muted">—</span>';
   h += '<div class="sec">What We Track For Each Client</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Client</th><th>Leads</th><th>Qualified</th><th>Sales-Ready</th><th>Sales Won</th><th>Revenue</th><th>Landing Pages</th><th>Page Behavior</th><th>Lead Handling</th><th>Profit Stages</th></tr></thead><tbody>'
-    + list.map(x=>{ const c = x.c, t = tracksOf(c); return '<tr><td><b>'+esc(c.name)+(x.acct?' · '+esc(x.acct):'')+'</b></td><td>'+Y+'</td><td>'+(t.qualified?Y:N)+'</td><td>'+(t.salesReady?Y:N)+'</td><td>'+(t.customers?Y+' <span class="small muted">'+esc(saleWord(c))+'</span>':N)+'</td><td>'+(t.revenue?Y:N)+'</td><td>'+(t.pages?Y:N)+'</td><td>'+(t.clarity?Y:N)+'</td><td>'+(t.ops?Y:N)+'</td><td>'+(c.stageTracked?(c.stageOnly?'Stage '+c.stageTracked+' Only':'1 To '+c.stageTracked):N)+'</td></tr>'; }).join('')+'</tbody></table></div>';
+    + list.map(x=>{ const c = x.c, t = tracksOf(c); return '<tr><td><b>'+esc(c.name)+(x.acct?' · '+esc(x.acct):'')+'</b></td><td>'+((function(){ const st = (x.acct && c.metricSetsByAccount && c.metricSetsByAccount[x.acct]) || c.metricSets || ['leadgen']; return st.includes('leadgen') || !st.includes('purchase') ? Y : N; })())+'</td><td>'+(t.qualified?Y:N)+'</td><td>'+(t.salesReady?Y:N)+'</td><td>'+(t.customers?Y+' <span class="small muted">'+esc(saleWord(c))+'</span>':N)+'</td><td>'+(t.revenue?Y:N)+'</td><td>'+(t.pages?Y:N)+'</td><td>'+(t.clarity?Y:N)+'</td><td>'+(t.ops?Y:N)+'</td><td>'+(c.stageTracked?((c.stageOnly||c.stageTracked===1)?'Stage '+c.stageTracked+' Only':'1 To '+c.stageTracked):N)+'</td></tr>'; }).join('')+'</tbody></table></div>';
   document.getElementById('panel-snapshot').innerHTML = h;
 }
 
@@ -2482,7 +2492,7 @@ function drawClientCharts(c){
 function trackFlags(c){
   const t = tracksOf(c);
   const on = l => '<span class="flag good">'+l+'</span>', off = l => '<span class="flag info" style="opacity:.6">'+l+' · Not Tracked</span>';
-  return [(isShopView(c) && !isMixed(c)) ? on('Purchases') : on('Leads'), t.qualified?on('Qualified'):off('Qualified'), t.salesReady?on('Sales-Ready'):off('Sales-Ready'), t.customers?on(saleWord(c)):off(saleWord(c)), t.revenue?on('Revenue'):off('Revenue'), t.pages?on('Landing Pages'):off('Landing Pages'), t.ops?on('Lead Handling'):off('Lead Handling'), t.clarity?on('Page Behavior (Clarity)'):off('Page Behavior (Clarity)'), on('Placement, Audience, Device And Timing'), on('Account Health'), c.stageTracked?on(c.stageOnly?'Profit Stage '+c.stageTracked+' Only':'Profit Stage 1 To '+c.stageTracked):off('Profitability')].join('');
+  return [(isShopView(c) && !isMixed(c)) ? on('Purchases') : (metricSetsFor(c).includes('leadgen') || !metricSetsFor(c).includes('purchase')) ? on('Leads') : off('Leads'), t.qualified?on('Qualified'):off('Qualified'), t.salesReady?on('Sales-Ready'):off('Sales-Ready'), t.customers?on(saleWord(c)):off(saleWord(c)), t.revenue?on('Revenue'):off('Revenue'), t.pages?on('Landing Pages'):off('Landing Pages'), t.ops?on('Lead Handling'):off('Lead Handling'), t.clarity?on('Page Behavior (Clarity)'):off('Page Behavior (Clarity)'), on('Placement, Audience, Device And Timing'), on('Account Health'), c.stageTracked?on(c.stageOnly?'Profit Stage '+c.stageTracked+' Only':'Profit Stage 1 To '+c.stageTracked):off('Profitability')].join('');
 }
 
 /* ---- Customer Journey strip ---- */
