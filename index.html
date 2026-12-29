@@ -887,16 +887,17 @@ function buildRawCampaigns(mads, opps, clientId, account, budgetDay, srcRe, ghlL
   const byDay = {};
   opps.forEach(o=>{
     if(!srcRe.test(o.contact_source||'')) return;
-    const day = nyDate(o.created_at); if(!day) return;
+    const day = nyDate(o.contact_created_at || o.created_at); if(!day) return;
+    const born = o.contact_created_at || o.created_at;
     const rk = RANK[String(o.funnel_classification||'').trim().toLowerCase()] || 0;
-    if(o.placement && String(o.placement).indexOf('{{')===-1) PL_ROWS.push({ client:clientId, date:day, placement:String(o.placement).replace(/_/g,' ').trim(), rk:rk, old:(Date.now()-new Date(o.created_at).getTime())>72*3600*1000 });
+    if(o.placement && String(o.placement).indexOf('{{')===-1) PL_ROWS.push({ client:clientId, date:day, placement:String(o.placement).replace(/_/g,' ').trim(), rk:rk, old:(Date.now()-new Date(born).getTime())>72*3600*1000 });
     const d = byDay[day] = byDay[day] || { q:0, sr:0, c:0, rev:0, n:0, nOld:0, qOld:0, rep:0, bk:0 };
     d.n++;
     if(rk>=1) d.q++; if(rk>=2) d.sr++;
     const tg = String(o.tags||'').toLowerCase().split(',').map(t=>t.trim());
     if(tg.includes('replied to followup')) d.rep++;
     if(tg.some(t=>t==='appntbooked'||t==='appointmentbooked'||t==='appointment booked')) d.bk++;
-    if(Date.now() - new Date(o.created_at).getTime() > 72*3600*1000){ d.nOld++; if(rk>=1) d.qOld++; }
+    if(Date.now() - new Date(born).getTime() > 72*3600*1000){ d.nOld++; if(rk>=1) d.qOld++; }
     if(rk>=3 || /^closed( won)?$/i.test(String(o.normalized_stage||'').trim()) || /^won$/i.test(String(o.status||'').trim())) { d.c++; d.rev += num(o.monetary_value); }
   });
   const rows = mads.filter(r=>r.date).map(r=>({
@@ -1172,7 +1173,6 @@ function aggCamp(rows){
   const days = new Set(rows.filter(r=>r.spend>0).map(r=>r.date)).size;
   const hasOld = rows.some(r=>r.leadsOld!==undefined), leadsOld = sum(rows,r=>r.leadsOld||0), qualOld = sum(rows,r=>r.qualOld||0), ghlN = sum(rows,r=>r.ghlN||0);
   const leadsBase = hasOld ? leadsOld : leads, qualBase = hasOld ? qualOld : qual;
-  if(qual>leads) leads = qual; /* Meta reports leads late, so a qualified lead is always counted as a lead */
   return { hasOld, leadsOld, qualOld, ghlN, pending: hasOld ? Math.max(0, ghlN-leadsOld) : 0, leadsBase, qualBase, replied: sum(rows,r=>r.replied||0), bookedTag: sum(rows,r=>r.bookedTag||0),
     spend, impr, clicks, link: sum(rows,r=>r.linkClicks||0), leads, qual, sr, cust, days, revenue: rev, roas: spend>0 && rev>0 ? rev/spend : null,
     ctr: div(clicks,impr)!=null ? clicks/impr*100 : null,
