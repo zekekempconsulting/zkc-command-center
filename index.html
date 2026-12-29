@@ -885,6 +885,10 @@ function buildRawCampaigns(mads, opps, clientId, account, budgetDay, srcRe, ghlL
   const RANK = { 'qualified lead':1, 'sales-ready opportunity':2, 'client':3 };
   const nyDate = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-CA',{ timeZone:'America/New_York' }); };
   const byDay = {};
+  /* One person can have a card in more than one pipeline (New Leads, then Active Leads). Count each person once, using their best card. */
+  { const best = {}; opps.forEach(o=>{ const id = o.contact_id; if(!id || !srcRe.test(o.contact_source||'')) return; const rk = RANK[String(o.funnel_classification||'').trim().toLowerCase()] || 0, cur = best[id];
+      if(!cur || rk>cur.rk || (rk===cur.rk && String(o.created_at)<String(cur.o.created_at))) best[id] = { rk:rk, o:o }; });
+    opps = opps.filter(o=>{ const id = o.contact_id; return !id || !srcRe.test(o.contact_source||'') || best[id].o===o; }); }
   opps.forEach(o=>{
     if(!srcRe.test(o.contact_source||'')) return;
     const day = nyDate(o.contact_created_at || o.created_at); if(!day) return;
