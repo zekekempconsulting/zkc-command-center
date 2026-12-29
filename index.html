@@ -69,14 +69,14 @@ button{font-family:var(--font);cursor:pointer}
 .wrap{max-width:1440px;margin:0 auto;padding:28px 28px 100px}
 .panel{display:none}.panel.active{display:block}
 .sample-note{background:rgba(var(--gold-rgb),.14);border:1px solid rgba(var(--gold-rgb),.45);color:#5a4311;border-radius:12px;padding:11px 16px;font-size:13px;margin-bottom:22px;line-height:1.5}
-.sec{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.14em;color:var(--gold-deep);text-transform:uppercase;margin:54px 0 18px;font-weight:600;display:flex;align-items:center;gap:10px}
+.sec{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.14em;color:var(--gold-deep);text-transform:uppercase;margin:64px 0 20px;font-weight:600;display:flex;align-items:center;gap:10px}
 .sec:first-child{margin-top:0}
 .sec .hint{font-family:var(--font);letter-spacing:0;text-transform:none;color:var(--txt2);font-weight:500;font-size:12.5px}
 
 /* cards, kpis */
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 2px 14px rgba(10,10,10,.04)}
 .card h3{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
-.grid{display:grid;gap:16px}
+.grid{display:grid;gap:18px}
 .g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}.g6{grid-template-columns:repeat(6,1fr)}
 .g-12-8{grid-template-columns:1.4fr 1fr}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;box-shadow:0 2px 14px rgba(10,10,10,.04);position:relative;overflow:hidden}
@@ -274,15 +274,21 @@ table.tbl{width:100%;border-collapse:collapse;min-width:640px}
 .fold[open] summary::after{content:'\2212'}
 .sec-body>*+*{margin-top:4px}
 @media(max-width:700px){
-.sec{margin:68px 0 20px}
-.grid{gap:20px}
-.card,.ccard{margin-bottom:6px}
-.ccard{gap:18px;padding:22px}
-#panel-snapshot .grid{gap:30px}
-#panel-snapshot .ccard{margin-bottom:10px}
-.sec-body>*+*{margin-top:12px}
-.chapter{margin-top:60px}
-.kpi{margin-bottom:4px}
+.sec{margin:104px 0 26px}
+.grid{gap:30px}
+.card,.ccard{margin-bottom:14px}
+.ccard{gap:22px;padding:24px}
+#panel-snapshot .grid{gap:44px}
+#panel-snapshot .ccard{margin-bottom:18px}
+.sec-body>*+*{margin-top:22px}
+.chapter{margin-top:84px}
+.kpi{margin-bottom:8px}
+.jn2-phases{margin-bottom:40px}
+.jn2-phases div{padding-bottom:14px}
+.jn2-track{padding:30px 0 10px;margin-bottom:28px}
+.jn2-track:before{top:53px}
+.jn2-st{gap:12px}
+.jn2-pills{gap:12px;margin-bottom:22px}
 }
 .jn2-exp{display:block;margin:14px auto 0;background:#0a0a0a;color:#D4A63C;border:none;border-radius:999px;padding:9px 22px;font:700 12.5px Montserrat,sans-serif;cursor:pointer}
 .sec.collap{cursor:pointer;position:relative;padding-right:36px}
