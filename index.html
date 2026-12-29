@@ -69,14 +69,14 @@ button{font-family:var(--font);cursor:pointer}
 .wrap{max-width:1440px;margin:0 auto;padding:28px 28px 100px}
 .panel{display:none}.panel.active{display:block}
 .sample-note{background:rgba(var(--gold-rgb),.14);border:1px solid rgba(var(--gold-rgb),.45);color:#5a4311;border-radius:12px;padding:11px 16px;font-size:13px;margin-bottom:22px;line-height:1.5}
-.sec{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.14em;color:var(--gold-deep);text-transform:uppercase;margin:48px 0 16px;font-weight:600;display:flex;align-items:center;gap:10px}
+.sec{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.14em;color:var(--gold-deep);text-transform:uppercase;margin:54px 0 18px;font-weight:600;display:flex;align-items:center;gap:10px}
 .sec:first-child{margin-top:0}
 .sec .hint{font-family:var(--font);letter-spacing:0;text-transform:none;color:var(--txt2);font-weight:500;font-size:12.5px}
 
 /* cards, kpis */
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 2px 14px rgba(10,10,10,.04)}
 .card h3{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
-.grid{display:grid;gap:14px}
+.grid{display:grid;gap:16px}
 .g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}.g6{grid-template-columns:repeat(6,1fr)}
 .g-12-8{grid-template-columns:1.4fr 1fr}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;box-shadow:0 2px 14px rgba(10,10,10,.04);position:relative;overflow:hidden}
@@ -205,8 +205,8 @@ table.tbl{width:100%;border-collapse:collapse;min-width:640px}
 @media (max-width:640px){.wrap{padding:20px 14px 80px}.hdr{padding:12px 14px 6px}.tabs{padding:0 8px}.g2,.g3,.g4,.g5,.g6{grid-template-columns:1fr}.prof-grid{grid-template-columns:1fr}.tier-legend{grid-template-columns:1fr}.mini{grid-template-columns:repeat(2,1fr)}.fac{grid-template-columns:1fr}}
 
 .jn2-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.jn2-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;background:#fff}.jn2-pill i{width:9px;height:9px;border-radius:50%;background:var(--c)}
-.jn2-phases{display:flex;gap:6px;margin-bottom:8px}.jn2-phases div{border-bottom:3px solid var(--gold,#D4A63C);text-align:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;padding-bottom:4px;color:#555}
-.jn2-track{display:flex;gap:6px;position:relative;margin-bottom:16px;overflow-x:auto;padding:6px 0}.jn2-track:before{content:'';position:absolute;left:5%;right:5%;top:30px;height:2px;background:var(--line)}
+.jn2-phases{display:flex;gap:6px;margin-bottom:22px}.jn2-phases div{border-bottom:3px solid var(--gold,#D4A63C);text-align:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;padding-bottom:10px;color:#555}
+.jn2-track{display:flex;gap:6px;position:relative;margin-bottom:20px;overflow-x:auto;padding:14px 0 6px}.jn2-track:before{content:'';position:absolute;left:5%;right:5%;top:38px;height:2px;background:var(--line)}
 .jn2-st{flex:1;min-width:92px;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;font:inherit}.jn2-c{width:46px;height:46px;border-radius:50%;background:#fff;border:3px solid var(--c);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;z-index:1}.jn2-st.on .jn2-c{background:var(--c);color:#fff;box-shadow:0 0 0 5px rgba(212,166,60,.22)}.jn2-nm{font-size:12px;font-weight:700;text-align:center}.jn2-sm{font-size:10.5px;color:var(--c);font-weight:700;text-align:center}
 .jn2-panel{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:18px;background:#fff}.jn2-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.jn2-eye{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#777;font-weight:700}.jn2-title{font-size:22px;font-weight:800}.jn2-badge{background:var(--c);color:#fff;border-radius:999px;padding:5px 14px;font-size:12px;font-weight:700}.jn2-line{margin:10px 0;font-size:14px}.jn2-links{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.jn2-links span{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:#fafaf7}
 .jn2-det summary{cursor:pointer;font-weight:700;font-size:13px}.jn2-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.jn2-grid div{border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px}.jn2-grid b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#777;margin-bottom:4px}
@@ -272,6 +272,18 @@ table.tbl{width:100%;border-collapse:collapse;min-width:640px}
 .fold summary::-webkit-details-marker{display:none}
 .fold summary::after{content:'+';font-size:18px;color:#9a7415}
 .fold[open] summary::after{content:'\2212'}
+.sec-body>*+*{margin-top:4px}
+@media(max-width:700px){
+.sec{margin:68px 0 20px}
+.grid{gap:20px}
+.card,.ccard{margin-bottom:6px}
+.ccard{gap:18px;padding:22px}
+#panel-snapshot .grid{gap:30px}
+#panel-snapshot .ccard{margin-bottom:10px}
+.sec-body>*+*{margin-top:12px}
+.chapter{margin-top:60px}
+.kpi{margin-bottom:4px}
+}
 .jn2-exp{display:block;margin:14px auto 0;background:#0a0a0a;color:#D4A63C;border:none;border-radius:999px;padding:9px 22px;font:700 12.5px Montserrat,sans-serif;cursor:pointer}
 .sec.collap{cursor:pointer;position:relative;padding-right:36px}
 .sec.collap::after{content:'\2212';position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:20px;line-height:1;opacity:.55}
@@ -1148,12 +1160,13 @@ const saleWord = (c,plural=true) => plural ? (c.saleMany||'Customers') : (c.sale
 
 /* ---- campaign / account aggregate ---- */
 function aggCamp(rows){
-  const spend = sum(rows,r=>r.spend), impr = sum(rows,r=>r.impressions), clicks = sum(rows,r=>r.clicks), leads = sum(rows,r=>r.leads);
+  let spend = sum(rows,r=>r.spend), impr = sum(rows,r=>r.impressions), clicks = sum(rows,r=>r.clicks), leads = sum(rows,r=>r.leads);
   const qual = sum(rows,r=>r.qualified), sr = sum(rows,r=>r.salesReady), cust = sum(rows,r=>r.customers), rev = sum(rows,r=>r.revenue||0);
   const fw = sum(rows,r=>r.frequency*r.impressions);
   const days = new Set(rows.filter(r=>r.spend>0).map(r=>r.date)).size;
   const hasOld = rows.some(r=>r.leadsOld!==undefined), leadsOld = sum(rows,r=>r.leadsOld||0), qualOld = sum(rows,r=>r.qualOld||0), ghlN = sum(rows,r=>r.ghlN||0);
   const leadsBase = hasOld ? leadsOld : leads, qualBase = hasOld ? qualOld : qual;
+  if(qual>leads) leads = qual; /* Meta reports leads late, so a qualified lead is always counted as a lead */
   return { hasOld, leadsOld, qualOld, ghlN, pending: hasOld ? Math.max(0, ghlN-leadsOld) : 0, leadsBase, qualBase, replied: sum(rows,r=>r.replied||0), bookedTag: sum(rows,r=>r.bookedTag||0),
     spend, impr, clicks, link: sum(rows,r=>r.linkClicks||0), leads, qual, sr, cust, days, revenue: rev, roas: spend>0 && rev>0 ? rev/spend : null,
     ctr: div(clicks,impr)!=null ? clicks/impr*100 : null,
@@ -1929,11 +1942,11 @@ function bizHealth(z, ranked, b){
       if(plan>0 && used>0){ const r = used/plan; parts.push(r<=1?100 : r<=1.2?75 : r<=1.5?50 : 25); notes.push('We used '+fmt.dec(used,1)+' hours out of '+fmt.dec(plan,1)+' planned ('+Math.round(r*100)+'%). Staying at or under the plan earns a full score.'); } }
     if(z.effRate!=null){ const e = z.effRate; parts.push(e>=T.hourlyBase?100 : e>=T.hourlyFloor ? 60+40*(e-T.hourlyFloor)/Math.max(1,T.hourlyBase-T.hourlyFloor) : clamp(60*e/T.hourlyFloor)); notes.push('We earned about '+fmt.usd(e,0)+' for every hour worked. Our standard rate is '+fmt.usd(T.hourlyBase)+' and the lowest we accept is '+fmt.usd(T.hourlyFloor)+'.'); }
     cats.push({ k:'Operational Efficiency', w:15, v:parts.length?sum(parts,x=>x)/parts.length:null, d:notes.join('\n')||'No tracked hours in this range.' }); }
-  /* 5. Revenue Stability 10% (on-time payments, recurring against expense target) */
+  /* 5. Revenue Stability 10% (on-time payments, recurring share of income) */
   { const parts = [], notes = [];
     const paid = DATA.payments.filter(p=>p.status==='Paid' && inRange(p.date,b)).length, late = DATA.payments.filter(p=>p.status==='Overdue').length;
     if(paid+late>0){ parts.push(paid/(paid+late)*100); notes.push(paid+' of '+(paid+late)+' payments that were due came in on time.'); }
-    if(T.monthlyExpenses && z.mrr>0){ const r = z.mrr/T.monthlyExpenses; parts.push(covScore(r)); notes.push('Our steady monthly income is '+fmt.usd(z.mrr)+'. That covers '+Math.round(r*100)+'% of the '+fmt.usd(T.monthlyExpenses)+' expense target.'); }
+    { const inc = mo ? z.totalEarned/mo : null; if(inc>0 && z.mrr>0){ const sh = Math.min(1, z.mrr/inc); parts.push(sh*100); notes.push('About '+Math.round(sh*100)+'% of our income is steady monthly money ('+fmt.usd(z.mrr)+' a month). The rest is one-time or hourly work. More steady money earns a higher score.'); } }
     cats.push({ k:'Revenue Stability', w:10, v:parts.length?sum(parts,x=>x)/parts.length:null, d:notes.join('\n')||'No due payments or recurring revenue yet.' }); }
   const live = cats.filter(x=>x.v!=null), tw = sum(live,x=>x.w);
   cats.forEach(x=>{ x.eff = x.v!=null && tw>0 ? x.w/tw*100 : 0; });
