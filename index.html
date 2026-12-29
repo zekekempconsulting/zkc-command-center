@@ -889,6 +889,7 @@ function buildRawCampaigns(mads, opps, clientId, account, budgetDay, srcRe, ghlL
   { const best = {}; opps.forEach(o=>{ const id = o.contact_id; if(!id || !srcRe.test(o.contact_source||'')) return; const rk = RANK[String(o.funnel_classification||'').trim().toLowerCase()] || 0, cur = best[id];
       if(!cur || rk>cur.rk || (rk===cur.rk && String(o.created_at)<String(cur.o.created_at))) best[id] = { rk:rk, o:o }; });
     opps = opps.filter(o=>{ const id = o.contact_id; return !id || !srcRe.test(o.contact_source||'') || best[id].o===o; }); }
+  window.GHL_DIAG = { build:'Dec 28 10:20 PM', opps:opps.length, withDate:opps.filter(o=>o.contact_created_at).length };
   opps.forEach(o=>{
     if(!srcRe.test(o.contact_source||'')) return;
     const day = nyDate(o.contact_created_at || o.created_at); if(!day) return;
@@ -3400,7 +3401,9 @@ function syncShow(){
 function stamp(){
   stampAge(); syncShow();
   const live = !!CONFIG.data.sheetId;
+  window.__diagTxt = () => window.GHL_DIAG ? ' · Build '+GHL_DIAG.build+' · CRM rows '+GHL_DIAG.opps+' · with contact date '+GHL_DIAG.withDate : '';
   document.getElementById('data-badge').innerHTML = live ? '<span class="live-badge" title="The data is pulled four times a day"><span class="live-dot"></span>Data Updated '+(DATA.syncedAt||DATA.loadedAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' · Updates At '+CONFIG.data.syncTimes.join(' And ')+'</span>' : '<span class="sample-badge">Sample Data</span>';
+  document.getElementById('data-badge').insertAdjacentHTML('beforeend','<span style="opacity:.7;font-size:11px">'+__diagTxt()+'</span>');
   const n = document.getElementById('sample-note'); n.style.display = live?'none':'block';
   n.innerHTML = '<b>Sample Data.</b> These numbers are made up so you can see how everything works. They disappear the moment the Master Sheet is connected. Client names, plans and goals are real.';
 }
