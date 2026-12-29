@@ -1013,8 +1013,16 @@ async function loadLive(){
       const isoD = v => { v=String(v||'').trim(); if(/^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0,10); const m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m? m[3]+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0') : ''; };
       stripePays = (await fetchTab(S.gid, S.pubId)).filter(r=>isoD(r.date) && r.net!==undefined && r.net!=='').map(r=>({
         date:isoD(r.date), client:matchClient(r.customer), customer:r.customer||'', amount:num(r.net),
-        type:/retainer/i.test(r.description||'')?'Retainer':'Project', status:'Paid',
+        type:(function(){ const d = String(r.description||''), cl = matchClient(r.customer), amt = num(r.net);
+          if(/retainer/i.test(d)) return 'Retainer';
+          if(/overage|extra hours|additional hours|sales consult/i.test(d)) return 'Extra Hours';
+          if(cl==='c2c' && amt>=2000 && amt%1000===0) { const d0 = new Date(isoD(r.date)+'T12:00:00'), nm = ['January','February','March','April','May','June','July','August','September','October','November','December'], covered = []; for(let k=1;k<=amt/1000;k++) covered.push(nm[(d0.getMonth()+k)%12]); return 'Retainer (Prepaid: '+covered.join(' And ')+')'; }   /* C2C pays $1,000 a month, so a bigger round invoice is prepaid months */
+          return 'Project'; })(), status:'Paid',
         invoice:(String(r.description||'').match(/^[A-Z0-9]{6,10}-\d{3,5}/)||[''])[0], expected:'' }));
+      stripePays = stripePays.reduce((acc,p)=>{ const m = /^Retainer \(Prepaid: (.+)\)$/.exec(p.type); if(!m){ acc.push(p); return acc; }
+        const names = m[1].split(' And '), d0 = new Date(p.date+'T12:00:00'), per = p.amount/names.length;
+        names.forEach((nm,k)=>{ const dd = new Date(d0.getFullYear(), d0.getMonth()+1+k, 1, 12); acc.push(Object.assign({}, p, { date: dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-01', amount: per, type:'Retainer (Prepaid, Paid '+fmt.short(parseISO(p.date))+')' })); });
+        return acc; }, []);
     } catch(e){ console.warn('Stripe payments could not be read:', e.message); }
   }
   const rawClient = clients.find(c=>c.id==='c2c');
@@ -1545,7 +1553,7 @@ function bizStats(range = RANGE){
     topClient: retainerClients[0] ? retainerClients[0].name : '',
     adSpendClients: adAll.spend, ...(function(){ const rc = real.filter(c=>tracksOf(c).revenue); const st = rc.map(c=>profitStages(c,b)).filter(Boolean); const rv = sum(rc,c=>clientRevenue(c,b)||0); const sp = sum(rc,c=>aggCamp(rowsFor('campaigns',c.id,b)).spend); return { genRevenue:rv, genSpend:sp, blendedRoas: sp>0 ? rv/sp : null, hasRevenue: rc.length>0, totalProfit: sum(st,x=>x.atTracked?x.atTracked.profit:0), stages: st }; })(), qualified: adAll.qual, salesReady: adAll.sr, customers: adAll.cust,
     clientRevenue: sum(real.filter(c=>c.customerValue),c=>aggCamp(rowsFor('campaigns',c.id,b)).cust * c.customerValue), hasValue: real.some(c=>c.customerValue),
-    best: Object.values(per).sort((x,y)=>y.earned-x.earned)[0] || null, allTimeCollected: sum(DATA.payments.filter(p=>p.status==='Paid'),p=>p.amount), adSpendInternal: adInternal.spend, leads: adAll.leads, cpl: adAll.cpl,
+    best: Object.values(per).sort((x,y)=>y.earned-x.earned)[0] || null, allTimeCollected: sum(DATA.payments.filter(p=>p.status==='Paid' && p.date<=iso(TODAY)),p=>p.amount), adSpendInternal: adInternal.spend, leads: adAll.leads, cpl: adAll.cpl,
     accrued: sum(accruedR,p=>p.amount), lastSigned, activeCampaigns: new Set(campRows.filter(r=>r.status==='Active').map(r=>r.campaign)).size };
 }
 function monthsBetween(fromISO, to){ const f = parseISO(fromISO); return Math.max(1, (to.getFullYear()-f.getFullYear())*12 + (to.getMonth()-f.getMonth()) + 1); }
@@ -2251,7 +2259,7 @@ function cardForInner(c, acct, sIn){
   if(mixed && aS){ o += cell('Purchases',fmt.int(aS.cust||aS.leads))+cell('Cost Per Purchase',fmt.usd2(aS.spend&&(aS.cust||aS.leads)?aS.spend/(aS.cust||aS.leads):null)); }
   if(shop || mixed){ try { const pa = mixed && aS ? aS : a, mb = mxBase(c.id,b), pu = pa.cust||pa.leads||0;
     o += cell('Average Order Value', rv&&pu?fmt.usd2(rv/pu):'—') + cell('Website Views',fmt.int(mb.lpv)) + cell('Adds To Cart',fmt.int(mb.atc)) + cell('Checkouts Started',fmt.int(mb.chk)) + cell('Checkout-To-Purchase Rate', mb.chk?fmt.pct(pu/mb.chk*100,0):'—'); } catch(e){} }
-  if(tk.revenue){ o += cell('Revenue',fmt.usd(rv||0)); o += cell('ROAS',rv&&a.spend?fmt.dec(rv/a.spend,2)+'x':'—', rv&&a.spend?(rv/a.spend>=1?'good':'poor'):''); }
+  if(tk.revenue){ o += cell('Revenue',fmt.usd(rv||0)); { const rs = (mixed&&aS) ? aS.spend : a.spend; o += cell('ROAS',rv&&rs?fmt.dec(rv/rs,2)+'x':'—', rv&&rs?(rv/rs>=1?'good':'poor'):''); } }
   const pay = (c.billing.model==='hourly' && c.billing.hourlyRate) ? '<div class="meta"><b>Pay Owed:</b> '+fmt.usd(hrs*c.billing.hourlyRate)+' <span class="muted">('+fmt.dec(hrs,2)+' hrs × '+fmt.usd(c.billing.hourlyRate)+')</span></div>' : '';
   const name = c.name + (acct ? ' · '+acct : '');
   return '<div class="ccard t-'+s.tier.cls+'"><div class="top"><div><div class="nm">'+esc(name)+'</div><div class="meta">'+esc(c.industry)+(fee?' · '+fee:'')+'</div></div>'+tierBadge(s,true)+'</div>'
