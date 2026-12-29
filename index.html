@@ -274,20 +274,20 @@ table.tbl{width:100%;border-collapse:collapse;min-width:640px}
 .fold[open] summary::after{content:'\2212'}
 .sec-body>*+*{margin-top:4px}
 @media(max-width:700px){
-.sec{margin:104px 0 26px}
-.grid{gap:30px}
-.card,.ccard{margin-bottom:14px}
+.sec{margin:120px 0 30px}
+.grid{gap:38px}
+.card,.ccard{margin-bottom:22px}
 .ccard{gap:22px;padding:24px}
-#panel-snapshot .grid{gap:44px}
+#panel-snapshot .grid{gap:52px}
 #panel-snapshot .ccard{margin-bottom:18px}
-.sec-body>*+*{margin-top:22px}
-.chapter{margin-top:84px}
+.sec-body>*+*{margin-top:34px}
+.chapter{margin-top:100px}
 .kpi{margin-bottom:8px}
-.jn2-phases{margin-bottom:40px}
-.jn2-phases div{padding-bottom:14px}
-.jn2-track{padding:30px 0 10px;margin-bottom:28px}
-.jn2-track:before{top:53px}
-.jn2-st{gap:12px}
+.jn2-phases{margin-bottom:26px}
+.jn2-phases div{padding-bottom:9px}
+.jn2-track{padding:18px 0 8px;margin-bottom:20px}
+.jn2-track:before{top:41px}
+.jn2-st{gap:8px}
 .jn2-pills{gap:12px;margin-bottom:22px}
 }
 .jn2-exp{display:block;margin:14px auto 0;background:#0a0a0a;color:#D4A63C;border:none;border-radius:999px;padding:9px 22px;font:700 12.5px Montserrat,sans-serif;cursor:pointer}
@@ -2018,13 +2018,7 @@ function changeLogFor(c){
     .map(r=>({ date:r.date, area:r.area||'', note:String(r.note).trim() })).sort((x,y)=>y.date.localeCompare(x.date));
 }
 let CHG_MARKS = [];
-const chgPlugin = marks => ({ id:'chgMarks', afterDatasetsDraw(chart){
-  const x = chart.scales.x, area = chart.chartArea; if(!x||!area) return; const ctx = chart.ctx;
-  marks.forEach(m=>{ if(m.i<0||m.i>=chart.data.labels.length) return; const px = x.getPixelForValue(m.i);
-    ctx.save(); ctx.strokeStyle = '#D6453D'; 
-    ctx.fillStyle = '#D6453D'; ctx.beginPath(); ctx.arc(px, area.top, 9, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(m.n), px, area.top+0.5); ctx.restore(); });
-} });
+const chgPlugin = marks => ({ id:'chgMarks' });
 function mk(id, cfg){
   const el = document.getElementById(id); if(!el) return;
   if((id==='ch-cd-trend'||id==='ch-cd-freq') && CHG_MARKS.length) cfg.plugins = (cfg.plugins||[]).concat([chgPlugin(CHG_MARKS)]);
@@ -2277,7 +2271,7 @@ function renderClientDetail(c){
     + '<details class="fold"><summary>What We Track</summary><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">'+trackFlags(c)+'</div></details>'
     + ((c.notes||[]).length?'<details class="fold"><summary>Rules & Notes</summary><ul class="todo" style="margin-top:8px">'+c.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul></details>':'')
     + (function(){ const all = changeLogFor(c); if(!all.length) return ''; const tot = all.length;
-        return '<details class="fold"><summary>Change Log</summary><div class="small muted" style="margin-top:6px">The numbers match the red markers on the trend charts.</div><ul class="todo pg" style="margin-top:8px">'+all.map((r,k)=>'<li><b>#'+(tot-k)+' · '+fmt.short(r.date)+'</b>'+(r.area?' · '+esc(r.area):'')+': '+esc(r.note)+'</li>').join('')+'</ul></details>'; })()+'</div>';
+        return '<details class="fold"><summary>Change Log</summary><ul class="todo pg" style="margin-top:8px">'+all.map((r,k)=>'<li><b>#'+(tot-k)+' · '+fmt.short(r.date)+'</b>'+(r.area?' · '+esc(r.area):'')+': '+esc(r.note)+'</li>').join('')+'</ul></details>'; })()+'</div>';
 
   /* health */
   h += '<div class="sec" id="cd-health">Health Score <span class="hint">Rated: '+esc(s.tier.label)+'</span></div>';
