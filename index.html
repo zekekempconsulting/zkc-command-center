@@ -509,7 +509,7 @@ html{-webkit-text-size-adjust:100%}
     <section class="panel" id="panel-clients"></section>
     <section class="panel" id="panel-profit"></section>
     <section class="panel" id="panel-reports"></section>
-    <div class="foot" id="foot-line"><span id="data-badge"></span><div style="margin-top:6px;font-size:11px;opacity:.6">Version Dec 28, 10:30 PM</div></div>
+    <div class="foot" id="foot-line"><span id="data-badge"></span><div style="margin-top:6px;font-size:11px;opacity:.6" id="ver-line">Version Dec 28, 11:00 PM</div></div>
   </div>
 </div>
 <nav id="bottom-nav" aria-label="Main">
@@ -555,7 +555,7 @@ const CONFIG = {
 
   data: {
     pubId:'2PACX-1vQBuoQ1_13u61ek5sDK5mZkQWK96R_2-SYa9e2TK1hmmKZgSAo9n19ThBBSpj3f4wnUL6NpQAVabFxG', sheetId: '16DSjljJtDODlt7iKiqi6YmRT2CXGYUBCYylVgw3gYpE',               // Master Google Sheet ID (published to the web)
-    gids: { claritySegments:'1408005964', adInfo:'', accountHealth:'', extraTabs:['1951437740','609826567'], clients:'1535568254', campaigns:'', ads:'1434623539', pages:'', hours:'781398450', clarityOverview:'424093640', metaAds:'1546102081', opportunities:'1792839630', payments:'', expenses:'', breakdowns:'1873546055', health:'', ops:'', clarity:'', meta:'' },
+    gids: { claritySegments:'1408005964', adInfo:'', accountHealth:'', extraTabs:['1951437740','609826567'], clients:'1535568254', campaigns:'', ads:'1434623539', pages:'', hours:'781398450', clarityOverview:'424093640', metaAds:'1546102081', opportunities:'1236574858', payments:'', expenses:'', breakdowns:'1873546055', health:'', ops:'', clarity:'', meta:'' },
     tbc: { pubId:'2PACX-1vRhHcoycwmNFAWnDvj7Kgmb38koNS5vrkGopxusoSQsu09QmmeDoy8qK5maSDhaYiFVdVKvd76JdC3M', gids:{ adInfo:'896444801', accountHealth:'658259859', metaCampaigns:'1152112009', hours:'1592400805', ads:'678185931', breakdowns:'734316722' } },
     stripe: { pubId:'2PACX-1vRzA9tHi923BO-eZ-YpP-HICfCJQw3hQbP0w1-JYZF1UTI8VEeHPWv2m7S6ilSpAFalMKEp0DXRKe1A', gid:'720805505' },
     phx: { pubId:'2PACX-1vRXj6IQRvnBgaCbayzOsQtaMu1f0aDFF33fUUpTT5-FITrNpqJ_JVxW93g70wV0rTOddBXl5T4D7XlW', gids:{ claritySegments:'737160728', adInfo:'1977152032', accountHealth:'1284507314', metaAds:'448115584', opportunities:'500336214', clarityOverview:'1990014827', ads:'332683209', breakdowns:'2115170788' } },   // The Boutique COO has its own Google Sheet (own publish key)
@@ -889,7 +889,7 @@ function buildRawCampaigns(mads, opps, clientId, account, budgetDay, srcRe, ghlL
   { const best = {}; opps.forEach(o=>{ const id = o.contact_id; if(!id || !srcRe.test(o.contact_source||'')) return; const rk = RANK[String(o.funnel_classification||'').trim().toLowerCase()] || 0, cur = best[id];
       if(!cur || rk>cur.rk || (rk===cur.rk && String(o.created_at)<String(cur.o.created_at))) best[id] = { rk:rk, o:o }; });
     opps = opps.filter(o=>{ const id = o.contact_id; return !id || !srcRe.test(o.contact_source||'') || best[id].o===o; }); }
-  window.GHL_DIAG = { build:'Dec 28 10:20 PM', opps:opps.length, withDate:opps.filter(o=>o.contact_created_at).length };
+  window.GHL_DIAG = { build:'Dec 28 10:20 PM', opps:opps.length, withDate:opps.filter(o=>o.contact_created_at).length, newest:opps.map(o=>o.created_at||'').sort().pop().slice(0,16) };
   opps.forEach(o=>{
     if(!srcRe.test(o.contact_source||'')) return;
     const day = nyDate(o.contact_created_at || o.created_at); if(!day) return;
@@ -3403,6 +3403,7 @@ function syncShow(){
 function stamp(){
   stampAge(); syncShow();
   const live = !!CONFIG.data.sheetId;
+  { const v = document.getElementById('ver-line'); if(v && window.GHL_DIAG) v.textContent = 'Version Dec 28, 11:00 PM · CRM rows '+GHL_DIAG.opps+' · rows with contact date '+GHL_DIAG.withDate+' · newest row '+(window.GHL_DIAG.newest||'?'); }
   window.__diagTxt = () => window.GHL_DIAG ? ' · Build '+GHL_DIAG.build+' · CRM rows '+GHL_DIAG.opps+' · with contact date '+GHL_DIAG.withDate : '';
   document.getElementById('data-badge').innerHTML = live ? '<span class="live-badge" title="The data is pulled four times a day"><span class="live-dot"></span>Data Updated '+(DATA.syncedAt||DATA.loadedAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' · Updates At '+CONFIG.data.syncTimes.join(' And ')+'</span>' : '<span class="sample-badge">Sample Data</span>';
   const n = document.getElementById('sample-note'); n.style.display = live?'none':'block';
