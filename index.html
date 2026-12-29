@@ -559,7 +559,7 @@ const CONFIG = {
     tbc: { pubId:'2PACX-1vRhHcoycwmNFAWnDvj7Kgmb38koNS5vrkGopxusoSQsu09QmmeDoy8qK5maSDhaYiFVdVKvd76JdC3M', gids:{ adInfo:'896444801', accountHealth:'658259859', metaCampaigns:'1152112009', hours:'1592400805', ads:'678185931', breakdowns:'734316722' } },
     stripe: { pubId:'2PACX-1vRzA9tHi923BO-eZ-YpP-HICfCJQw3hQbP0w1-JYZF1UTI8VEeHPWv2m7S6ilSpAFalMKEp0DXRKe1A', gid:'720805505' },
     phx: { pubId:'2PACX-1vRXj6IQRvnBgaCbayzOsQtaMu1f0aDFF33fUUpTT5-FITrNpqJ_JVxW93g70wV0rTOddBXl5T4D7XlW', gids:{ claritySegments:'737160728', adInfo:'1977152032', accountHealth:'1284507314', metaAds:'448115584', opportunities:'500336214', clarityOverview:'1990014827', ads:'332683209', breakdowns:'2115170788' } },   // The Boutique COO has its own Google Sheet (own publish key)
-    syncTimes: ['7:00 AM','12:30 PM','6:00 PM','10:30 PM'],   // Apps Script fills the sheet four times a day (America/New_York)
+    syncTimes: ['7:00 AM','9:45 AM','12:30 PM','3:00 PM','6:00 PM','8:15 PM','10:30 PM','12:00 AM'],   // ad-level and breakdown pulls, eight times a day (America/New_York)
     launchDate: '2026-02-11',
     refreshMinutes: 60,           // the open page re-reads the sheet hourly (cheap, uses no Apps Script time)
   },
@@ -650,7 +650,7 @@ const SAMPLE_CLIENTS = [
     website: 'getphoenixgear.com', channel: 'Slack (Tyler\'s Workspace, #creatives)', dashboardUrl: 'zekekempconsulting.github.io/phoenix/',
     since: '2026-10-07', agreementStart: '2026-10-07', termMonths: null, termText: '90 Days, Then Month To Month', endText: 'Review Jan 5, Renews Jan 7, 2027', reviewDate: '2027-01-05',
     billing: { model: 'retainer', fee: 2000, includedHours: 0, blockHours: 0, blockPrice: 0, cap: 0, hourlyRate: 0 },
-    billingDay: 7, stageOnly: true, adRenames: { 'Static | V3 | Coaches (Before Dec 9 Go-Live)': 'Static | V2 | Coaches (Nov 18 To Dec 9)' }, ageNote: 'The minimum age moved to 35 on Dec 18, 2026. Age data before that date includes people under 35, so read it with that in mind.',
+    billingDay: 7, learningUntil: '2027-01-04', stageOnly: true, adRenames: { 'Static | V3 | Coaches (Before Dec 9 Go-Live)': 'Static | V2 | Coaches (Before Dec 9)' }, ageNote: 'The minimum age moved to 35 on Dec 18, 2026. Age data before that date includes people under 35, so read it with that in mind.',
     services: ['Meta Ads (With Landing Page)', 'AI Automation (Spring Kickoff Instant Follow-Up)', 'Reporting Dashboard (KPIs)', 'Weekly + Monthly Reports'],
     accounts: [{ platform: 'Meta', name: 'Phoenix Ad Account' }],
     goals: { cpl: 45, leadsPerWeek: 6, qualifiedPct: 40, pageCvr: 6, budgetDay: 42 }, budgetSchedule: [{ from:'2026-10-07', perDay:28 }, { from:'2026-12-21', perDay:42 }],
@@ -856,7 +856,7 @@ async function fetchTab(gid, pubIdOverride){
 /* Signed agreement dates, from the contracts. These win over the sheet. */
 /* The budget that is really running in Meta. It wins over the Clients tab, which still held the old $70. */
 const BUDGET_FIX = { c2c:{ budgetDay:42, schedule:[{ from:'2026-09-07', perDay:28 }, { from:'2026-12-18', perDay:42 }] }, phx:{ budgetDay:42, schedule:[{ from:'2026-10-07', perDay:28 }, { from:'2026-12-21', perDay:42 }] } };
-const applyBudgetFix = c => { const f = BUDGET_FIX[c.id]; if(f){ c.goals = Object.assign({}, c.goals, { budgetDay:f.budgetDay }); c.budgetSchedule = f.schedule; } if(c.id==='c2c'){ c.phase = 'Trust'; if(Array.isArray(c.services) && !c.services.some(x=>/sales consulting/i.test(x))) c.services = c.services.concat(['Sales Consulting']); if(c.offer && c.offer.elements && c.offer.elements.purchase) c.offer.elements.purchase = { status:'yes', note:'A call plus a $1 SmartCredit step before enrolling. The $1 shows how serious they are and helps them qualify further.' }; } if(c.id==='c2c') c.overheadMonthly = 259; /* 5% paid-media share of Jay's $5,185 overhead, as in the September P&L. The Clients tab holds the full amount. */ return c; };
+const applyBudgetFix = c => { const f = BUDGET_FIX[c.id]; if(f){ c.goals = Object.assign({}, c.goals, { budgetDay:f.budgetDay }); c.budgetSchedule = f.schedule; } if(c.id==='c2c'){ c.specialAdCategory = true; c.phase = 'Trust'; if(Array.isArray(c.services) && !c.services.some(x=>/sales consulting/i.test(x))) c.services = c.services.concat(['Sales Consulting']); if(c.offer && c.offer.elements && c.offer.elements.purchase) c.offer.elements.purchase = { status:'yes', note:'A call plus a $1 SmartCredit step before enrolling. The $1 shows how serious they are and helps them qualify further.' }; } if(c.id==='c2c') c.overheadMonthly = 259; /* 5% paid-media share of Jay's $5,185 overhead, as in the September P&L. The Clients tab holds the full amount. */ return c; };
 const AGREEMENT_FIX = { c2c:{ since:'2026-08-17', agreementStart:'2026-12-07', termMonths:6, termEnd:'2027-06-07', renewals:1, originalTerm:'Aug 17 To Nov 17, 2026' }, phx:{ since:'2026-10-07', agreementStart:'2026-10-07', termMonths:null, termText:'90 Days, Then Month To Month', endText:'Continues Month To Month After Jan 5, 2027', reviewDate:'2027-01-05', renewals:0 }, tbc:{ since:'2026-12-03', agreementStart:'2026-12-03', renewals:0 } };
 function clientFromRow(r){
   return {
@@ -995,7 +995,7 @@ async function loadLive(){
         const dt = [].concat(...(await Promise.all(pd.map(id=>fetchTab(id,P.pubId)))));
         phxAds = dt.filter(r=>r.date&&r.ad).map(r=>({ date:r.date, client:'phx', campaign:r.campaign, ad:r.ad, cstatus:r.campaign_status||'', adSet:r.ad_set||'', spend:num(r.spend), impressions:num(r.impressions), clicks:num(r.clicks), linkClicks:num(r.link_clicks), leads:num(r.leads), frequency:num(r.frequency), type:r.ad_type||'', video3s:num(r.video_3s), thruplays:num(r.thruplays), qualityRank:r.quality_ranking||'', engagementRank:r.engagement_rate_ranking||'', conversionRank:r.conversion_rate_ranking||'' }));
         phxBd = dt.filter(r=>r.date&&r.dimension).map(r=>({ date:r.date, client:'phx', account:r.account||'', dimension:r.dimension, value:(r.value==='Unknown Unknown'?'Unknown':r.value), spend:num(r.spend), impressions:num(r.impressions), clicks:num(r.clicks), linkClicks:num(r.link_clicks), leads:num(r.leads) }));
-        phxAds.forEach(r=>{ if(r.ad==='Static | V3 | Coaches' && r.date<'2026-12-09') r.ad='Static | V2 | Coaches (Nov 18 To Dec 9)'; });
+        phxAds.forEach(r=>{ if(r.ad==='Static | V3 | Coaches' && r.date<'2026-12-09') r.ad='Static | V2 | Coaches (Before Dec 9)'; });
       } catch(e){ console.warn('Phoenix ad detail could not be read:', e.message); } }
       if(phxClient && pm.length){ phxCamps = buildRawCampaigns(pm, po, 'phx', (phxClient.accounts[0]||{}).name||'', phxClient.goals.budgetDay, /spring form|meta/i, true); if(!clients.some(c=>c.id==='phx')) clients.push(phxClient); }
     } catch(e){ console.warn('Phoenix data could not be read:', e.message); }
@@ -1060,7 +1060,7 @@ async function loadLive(){
   await loadExtras(((CONFIG.data||{}).phx||{}).gids, ((CONFIG.data||{}).phx||{}).pubId, 'phx');
   /* The ads tab has no ad set column, so borrow the ad set from the one-row-per-ad tab. */
   { const asMap = {}; OUT.adInfo.forEach(r=>{ const k = r.client+'|'+r.campaign+'|'+r.ad; if(r.adSet && !asMap[k]) asMap[k] = r.adSet; });
-    OUT.ads.forEach(r=>{ if(!r.adSet){ const nm = /^Static \| V2 \| Coaches \(Nov 18/.test(r.ad) ? 'Static | V3 | Coaches' : r.ad; const v = asMap[r.client+'|'+r.campaign+'|'+nm]; if(v) r.adSet = v; } }); }
+    OUT.ads.forEach(r=>{ if(!r.adSet){ const nm = /^Static \| V2 \| Coaches \(Before Dec 9/.test(r.ad) ? 'Static | V3 | Coaches' : r.ad; const v = asMap[r.client+'|'+r.campaign+'|'+nm]; if(v) r.adSet = v; } }); }
   const stat = {};
   OUT.ads.forEach(a=>{ if(a.cstatus) stat[a.client+'|'+a.campaign] = (stat[a.client+'|'+a.campaign]==='Active' || a.cstatus==='Active') ? 'Active' : 'Paused'; });
   OUT.campStatus = stat;
@@ -1158,7 +1158,10 @@ function rowsFor(table, cid, b){
   if(ACCTX){
     if(table==='campaigns') r = r.filter(x=>x.account===ACCTX);
     else if(table==='breakdowns' || table==='health') r = r.filter(x=>x.account===ACCTX);
-    else if(table==='hours'){ const nz=t=>String(t||'').toLowerCase().replace(/[^a-z]/g,''); r = r.filter(x=>!x.account || nz(ACCTX).startsWith(nz(x.account)) || nz(x.account).startsWith(nz(ACCTX))); }
+    else if(table==='hours'){ const nz=t=>String(t||'').toLowerCase().replace(/[^a-z]/g,''); const cl0 = clientById(cid), multi = cl0 && (cl0.accounts||[]).length>1, key = a => nz(String(a).split(/[ ·']/)[0]);
+      r = r.filter(x=>{ if(x.account) return nz(ACCTX).startsWith(nz(x.account)) || nz(x.account).startsWith(nz(ACCTX)); if(!multi) return true;
+        const txt = nz((x.note||'')+' '+(x.area||'')), mine = txt.includes(key(ACCTX)), other = (cl0.accounts||[]).some(a=>a.name!==ACCTX && txt.includes(key(a.name)));
+        return mine || (!other && false); }); }
     else if(table==='ads'){ const set = new Set(DATA.campaigns.filter(x=>x.client===cid && x.account===ACCTX).map(x=>x.campaign)); r = r.filter(x=>set.has(x.campaign)); }
   }
   if(KIND && (table==='campaigns' || table==='ads')) r = r.filter(x=>campKind(x.campaign)===KIND);
@@ -1210,10 +1213,10 @@ function adList(cid, b){
 function pageList(cid, b){
   const rows = rowsFor('pages', cid, b); const by = {};
   rows.forEach(r=>{ (by[r.page] = by[r.page] || []).push(r); });
-  return Object.keys(by).map(p=>{ const v = sum(by[p],r=>r.visits), c = sum(by[p],r=>r.conversions); return { page:p, visits:v, conv:c, cvr: v>0?c/v*100:null }; }).sort((x,y)=>y.visits-x.visits);
+  return Object.keys(by).map(p=>{ const v = sum(by[p],r=>r.visits), c = sum(by[p],r=>r.conversions); return { page:p, visits:v, conv:c, cvr: v>=15?c/v*100:null, rawCvr: v>0?c/v*100:null }; }).sort((x,y)=>y.visits-x.visits);
 }
 function periodCPL(cid, from, to){
-  const a = aggCamp(rowsFor('campaigns', cid, { start:from, end:to }));
+  const cl = clientById(cid), a = (cl && isMixed(cl)) ? withKind('lead',()=>aggCamp(rowsFor('campaigns', cid, { start:from, end:to }))) : aggCamp(rowsFor('campaigns', cid, { start:from, end:to }));
   return { cpl:a.cpl, leads:a.leads, spend:a.spend };
 }
 
@@ -1244,6 +1247,7 @@ const statusOf = s => s>=85 ? 'good' : s>=60 ? 'avg' : 'poor';
 
 /* Planned spend for a client in a date range. The goal is the whole account's daily budget, counted only on days the ads delivered.
    A client can also carry a budget schedule when the budget changed over time. Falls back to per-campaign budgets when no goal exists. */
+function deliveryDaysOf(rows){ return new Set(rows.filter(r=>r.spend>0).map(r=>r.date)).size; }
 function pacingInfo(c, rows, b, g){
   const days = [...new Set(rows.filter(r=>r.spend>0).map(r=>r.date))].sort();
   const sched = ((c.budgetScheduleByAccount||{})[acctOf(c)] || c.budgetSchedule || (CONFIG.budgetSchedule||{})[c.id] || []).slice().sort((x,y)=>x.from.localeCompare(y.from));
@@ -1262,7 +1266,8 @@ function scoreClient(cid, range = RANGE){
   const mixedS = isMixed(c);
   const a = mixedS ? withKind('lead',()=>aggCamp(rowsFor('campaigns',cid,b))) : aggCamp(rows), base = mixedS ? withKind('lead',()=>aggCamp(rowsFor('campaigns',cid,allTimeBounds()))) : aggCamp(rowsFor('campaigns', cid, allTimeBounds()));
   const g = goalsFor(c), bench = benchFor(c), B = CONFIG.benchmarks;
-  const weeks = (b.days || Math.max(7, Math.round((b.end-b.start)/864e5)+1)) / 7;
+  const dd = deliveryDaysOf(rows), weeks = Math.max(1, dd) / 7;  /* leads are paced against the days the ads actually delivered */
+  out.dd = dd;
   const F = out.factors;
   const add = f => { f.status = statusOf(f.score); F.push(f); };
 
@@ -1286,7 +1291,7 @@ function scoreClient(cid, range = RANGE){
   if(isShopView(c) || mixedS){
     const aR = mixedS ? withKind('sales',()=>aggCamp(rowsFor('campaigns',cid,b))) : a;
     const rgoal = g.roas || null;
-    if(aR.spend>=50 && aR.revenue>0){ const roas = aR.revenue/aR.spend, tg = rgoal || bench.roas || 3, rr = roas/tg, s0 = rr>=1?100 : rr>=.8?80 : rr>=.6?55 : rr>=.4?35 : 15;
+    if(aR.spend>=50 && aR.revenue>0){ const roas = aR.revenue/aR.spend, tg = rgoal || CONFIG.benchmarks.roasGood || 3, rr = roas/tg, s0 = rr>=1?100 : rr>=.8?80 : rr>=.6?55 : rr>=.4?35 : 15;
       add({ key:'roas', label:'Return On Ad Spend', weight:25, score:s0, ratio: rr<.5?1.5:1, value:fmt.dec(roas,2)+'x', target:fmt.dec(tg,1)+'x '+(rgoal?'(Client Goal)':'(Industry Estimate)'), learn:'roas',
         why:fmt.usd(aR.revenue)+' came back on '+fmt.usd(aR.spend)+' of ad spend ('+fmt.dec(roas,2)+'x against a '+fmt.dec(tg,1)+'x '+(rgoal?'goal':'industry estimate')+').',
         aim: rr>=1 ? 'Holding the goal. Scale carefully.' : 'Look at what shoppers see before buying: price, shipping, reviews and the product page.' }); }
@@ -1349,16 +1354,16 @@ function scoreClient(cid, range = RANGE){
         aim:'Aim for '+fmt.pct(bm,1)+' or better. Below that usually points to a weak hook or the wrong audience.' }); }
   }
   /* 7. Landing page conversion */
-  { const pl = pageList(cid,b); if(pl.length){ const v = sum(pl,p=>p.visits), cv = sum(pl,p=>p.conv); const rate = v>=50 ? cv/v*100 : null;
+  { const pl = pageList(cid,b); if(pl.length){ const v = sum(pl,p=>p.visits), cv = sum(pl,p=>p.conv); const rate = v>=15 ? cv/v*100 : null;
     if(rate!=null){ const tgt = g.pageCvr!=null ? g.pageCvr : B.pageCvrStarter; const r = rate/tgt; const s = r>=1.15?100 : r>=.95?85 : r>=.7?60 : 30;
       add({ key:'page', label:'Landing Page Conversion', weight:10, score:s, value:fmt.pct(rate), target:'Target '+fmt.pct(tgt,0)+(g.pageCvr==null?' (starter)':''), learn:'pagecvr',
         why:'Landing pages turned '+fmt.int(v)+' visits into '+fmt.int(cv)+' leads ('+fmt.pct(rate)+').',
         aim:'Aim for '+fmt.pct(tgt,0)+' or higher. If clicks are fine and this is low, fix the page before touching the ads.' }); } } }
   /* 8. Budget pacing: planned budget for each day the account actually spent, using the account daily budget (or the budget schedule). */
   { const P = pacingInfo(c, rows, b, g);
-    if(P.planned>0){ const r = a.spend/P.planned; const s = (r>=.9&&r<=1.1)?100 : (r>=.8&&r<=1.2)?80 : (r>=.65)?55 : 30;
-      add({ key:'pace', label:'Budget Pacing', weight:5, score:s, value:Math.round(r*100)+'% of plan', target:'90% to 110% of planned budget', learn:'pacing',
-        why:'Spent '+fmt.usd(a.spend)+' of '+fmt.usd(P.planned)+' planned over the '+P.days+' days the ads delivered.',
+    if(P.planned>0){ const pSpend = sum(rows,x=>x.spend), r = pSpend/P.planned, hi = P.days<7 ? 1.5 : 1.1, hi2 = P.days<7 ? 1.7 : 1.2; const s = (r>=.9&&r<=hi)?100 : (r>=.8&&r<=hi2)?80 : (r>=.65)?55 : 30;
+      add({ key:'pace', label:'Budget Pacing', weight:5, score:s, value:Math.round(r*100)+'% of plan', target:(P.days<7?'90% to 150% of planned budget (short range)':'90% to 110% of planned budget'), learn:'pacing',
+        why:'Spent '+fmt.usd(pSpend)+(mixedS?' (leads and catalog together)':'')+' of '+fmt.usd(P.planned)+' planned over the '+P.days+' days the ads delivered.',
         aim:'Stay within 90% to 110% of budget. Big under-delivery means limited audience or learning issues. Over-delivery means check caps.' }); } }
   /* 9. Delivery check: any recent days without spend */
   { const camps = campaignList(cid,{start:addDays(TODAY,-14),end:addDays(TODAY,-1)}).filter(x=>x.status==='Active');
@@ -1397,7 +1402,9 @@ function scoreClient(cid, range = RANGE){
   if(key==='excellent' && minS<40) key = 'good';
   { const cf = F.find(f=>f.key==='cpl'), vf = F.find(f=>f.key==='vol');
     if(((cf && cf.ratio>1.4) || (vf && vf.ratio<.5)) && (key==='excellent'||key==='good')) key = 'average'; }   /* cost 1.4x over goal or lead pace under 50% caps the rating */
-  out.tier = TIERS[key]; out.minFactor = minS; out.used = F.length;
+  { const nRes = isShopView(c) ? a.cust : a.leads; if(nRes<5 || dd<7){ if(key==='excellent') key = 'good'; out.earlyRead = true; } }
+  out.tier = out.earlyRead ? Object.assign({}, TIERS[key], { label:'Early Read', desc:'Too few results or days to call this yet. The score is a first read and is capped at Good.' }) : TIERS[key]; out.minFactor = minS; out.used = F.length;
+  out.byLoss = F.filter(f=>f.score<100).sort((x,y)=>(y.weight*(100-y.score))-(x.weight*(100-x.score)));  /* biggest gap = most points lost */
   out.holdBack = F.filter(f=>f.score<85).sort((x,y)=>(y.weight*(100-y.score))-(x.weight*(100-x.score)));  /* ranked by points lost (weight x gap), not lowest raw score */
   return out;
 }
@@ -1421,7 +1428,7 @@ function buildAlerts(range = RANGE){
       { const gp = goalsFor(c), tg0 = isShopView(c) ? gp.cpaCeiling : gp.cpl;
         if(tg0){ const r3 = { start:addDays(TODAY,-3), end:addDays(TODAY,-1) }, a3 = aggCamp(rowsFor('campaigns',c.id,r3)), res3 = isShopView(c) ? a3.cust : a3.leads;
           if(a3.spend > 1.5*tg0 && !res3) A.unshift({ sev:'poor', client:c.id, acct:curA, name:c.name, title:'Zero '+(isShopView(c)?'Purchases':'Leads')+' In 3 Days', detail:fmt.usd(a3.spend)+' spent over the last 3 days with no '+(isShopView(c)?'purchases':'leads')+'. That is '+fmt.dec(a3.spend/tg0,1)+'x the '+fmt.usd2(tg0)+' goal for one result.', action:'Check tracking first (is the form or pixel firing?), then the offer, creative and audience.' }); } }
-      if(s.tier.key==='poor' || s.tier.key==='average'){ const g0 = s.holdBack && s.holdBack[0]; if(g0) push(s.tier.key==='poor'?'poor':'avg', c, 'Fix '+g0.label+' First ('+s.score+' Overall)', g0.why||'', g0.aim||'Open the client dashboard.'); }
+      if(s.tier.key==='poor' || s.tier.key==='average'){ const g0 = (s.byLoss && s.byLoss[0]) || (s.holdBack && s.holdBack[0]); if(g0) push(s.tier.key==='poor'?'poor':'avg', c, 'Fix '+g0.label+' First ('+s.score+' Overall)', g0.why||'', g0.aim||'Open the client dashboard.'); }
       s.factors.forEach(f=>{
         if(f.key==='deliv' && f.score<=10) push('poor', c, 'Ads Stopped Spending', f.why, f.aim);
         if(f.key==='conc' && f.score<=40) push('poor', c, 'One Campaign Is Hiding Behind The Blended CPL', f.why, f.aim);
@@ -1438,14 +1445,14 @@ function buildAlerts(range = RANGE){
           else if(hi>=8 && (hi-lo)/hi>=.3) push('avg', c, 'Tracking Check: Meta And GHL Lead Counts Do Not Match', msg, 'A gap this size can be timing or a tracking problem. Test the form by hand before blaming the ads or the holidays.'); } }
       { const inApp = {}; (DATA.claritySeg||[]).filter(r=>r.client===c.id && r.type==='Browser' && /facebook|instagram|fban|fbav|messenger|webview|in-?app/i.test(r.value) && inRange(r.date,{start:addDays(TODAY,-7),end:addDays(TODAY,-1)})).forEach(r=>{ (inApp[r.value] = inApp[r.value]||[]).push(r); });
         Object.keys(inApp).forEach(k=>{ const t = clarityAgg(inApp[k]); if(t.sessions>=20 && t.errors!=null && t.errors>=B.scriptErrorPct*2) push('poor', c, 'Facebook App Browser Is Breaking The Page: '+k, 'In the last 7 days, '+fmt.pct(t.errors,1)+' of visits in '+k+' hit a script error across '+fmt.int(t.sessions)+' visits. Forms and buttons may not work for people coming from the ad.', 'Test the landing page and form inside the Facebook app on a phone, then fix what fails.'); }); }
-      (DATA.adInfo||[]).filter(r=>r.client===c.id && /^active$/i.test(r.status) && r.plusCreative && (!ACCT || !r.account || r.account===ACCT)).forEach(r=>push('avg', c, 'Advantage+ Creative Is On: '+r.ad, 'Meta can change this ad on its own when creative enhancements are on, such as adding music or filters.', 'Open the ad in Ads Manager and turn the creative enhancements off.'));
+      (function(){ const seen = {}; return (DATA.adInfo||[]).filter(r=>r.client===c.id && /^active$/i.test(r.status) && r.plusCreative && (!ACCT || !r.account || r.account===ACCT)).filter(r=>{ const k = r.ad; if(seen[k]){ seen[k].sets.push(r.adSet||r.ad_set||''); return false; } r.sets = [r.adSet||r.ad_set||'']; seen[k] = r; return true; }); })().forEach(r=>push('avg', c, 'Advantage+ Creative Is On: '+r.ad+(r.sets&&r.sets.filter(Boolean).length>1?' ('+r.sets.filter(Boolean).length+' ad sets)':''), 'Meta can change this ad on its own when creative enhancements are on, such as adding music or filters.', 'Open the ad in Ads Manager and turn the creative enhancements off.'));
       adList(c.id,b).forEach(ad=>{
         if(ad.freq!=null && ad.freq>=B.frequencySwap && ad.spend>0) push('avg', c, 'Creative Fatigue: '+ad.ad, 'Frequency is '+fmt.dec(ad.freq,2)+' (swap threshold is '+B.frequencySwap+').', 'Swap or refresh this ad and have the next creative ready.');
       });
     }
     healthItems(c.id).forEach(h=>{ if(h.status!=='OK') push(h.status==='Problem'?'poor':'avg', c, 'Account '+(h.status==='Problem'?'Problem':'Warning')+': '+h.item, h.detail, 'Check the ad account and fix it today.'); });
     if(tracksOf(c).ops){ const o = opsAgg(c.id,b); if(o){ if(o.avgMin!=null && o.avgMin>CONFIG.benchmarks.speedOkMin) push('avg', c, 'Slow Response To New Leads', 'First response averages '+fmt.dec(o.avgMin,1)+' minutes.', 'Tighten the response automation.'); if(o.showPct!=null && o.showPct<CONFIG.benchmarks.showRatePct*.8) push('avg', c, 'Low Appointment Show Rate', fmt.pct(o.showPct,0)+' of booked appointments showed.', 'Add reminders and confirmations.'); } }
-    if(isAdClient(c)) breakdownInsights(c.id,b).filter(x=>x.sev!=='win').slice(0,2).forEach(x=>push(x.sev, c, 'Costly Segment: '+x.dim, (isShopView(c)?x.text.replace(/ per lead/g,' per purchase'):x.text), x.action));
+    if(isAdClient(c)) breakdownInsights(c.id,b).filter(x=>x.sev!=='win'&&x.sev!=='note').slice(0,2).forEach(x=>push(x.sev, c, 'Costly Segment: '+x.dim, (isShopView(c)?x.text.replace(/ per lead/g,' per purchase'):x.text), x.action));
     /* hours vs plan (retainer + hours clients) */
     const bl = c.billing;
     if(bl.includedHours>0){
@@ -1467,6 +1474,7 @@ function buildAlerts(range = RANGE){
   const bz = bizStats(range);
   if(bz.concentration>=50) push('avg', {id:'_biz',name:'ZKC (Business)'}, 'Revenue Concentration Is High', Math.round(bz.concentration)+'% of monthly retainers come from '+bz.topClient+'.', 'Losing this client would hurt. Prioritize the next client at a tier above $1,500.');
   if(bz.effRate!=null && bz.effRate<CONFIG.targets.hourlyFloor) push('poor', {id:'_biz',name:'ZKC (Business)'}, 'Effective Hourly Rate Under Floor', 'Revenue per hour logged is '+fmt.usd(bz.effRate,0)+' versus the '+fmt.usd(CONFIG.targets.hourlyFloor)+' break-even.', 'Find which client is dragging it down on the Profitability tab.');
+  CONFIG_LEARN: { const cc = clientById('phx'); if(cc && cc.learningUntil && iso(TODAY)<=cc.learningUntil) push('avg', cc, 'Hold Changes While V4 Is Learning', 'The new ad is still in its learning phase until about '+fmt.short(parseISO(cc.learningUntil))+'. Changes now reset it.', 'Hold changes and check again after that date.'); }
   const order = { poor:0, avg:1, good:2 };
   return A.sort((x,y)=>order[x.sev]-order[y.sev]);
 }
@@ -1633,7 +1641,7 @@ function profitStages(c, b){
     { n:2, name:'Marketing Profitability', short:'Marketing', fixed:spend+mgmt+sw, d:0, profit:rev-spend-mgmt-sw, known:true,
       calc:'Revenue − ad spend − management fees − ad software', parts:'Ad spend '+fmt.usd(spend)+' + management '+fmt.usd(mgmt)+' + software '+fmt.usd(sw) },
     { n:3, name:'Contribution Profitability', short:'Contribution', fixed:spend+mgmt+sw, d:dPct, profit:rev-spend-mgmt-sw-rev*dPct, known:c.directCostPct!=null,
-      calc:'Stage 2 − direct costs of providing the product or service', parts:'Direct costs '+fmt.usd(rev*dPct)+' ('+(c.directCostPct||0)+'% of revenue)' },
+      calc:'Stage 2 − direct costs of providing the product or service', parts: rev>0 ? 'Direct costs '+fmt.usd(rev*dPct)+' ('+(c.directCostPct||0)+'% of revenue)' : 'Direct costs $0 (no revenue yet)' },
     { n:4, name:'Operating Profitability', short:'Operating', fixed:spend+mgmt+sw+oh, d:dPct, profit:rev-spend-mgmt-sw-rev*dPct-oh, known:c.directCostPct!=null && c.overheadMonthly!=null,
       calc:'Stage 3 − allocated overhead and remaining operating expenses', parts:'Overhead '+fmt.usd(oh) }
   ];
@@ -1668,20 +1676,25 @@ function weekdayList(cid, b){
   return names.map((n,i)=>Object.assign({ value:n, share: tot>0 ? sum(by[i],r=>r.spend)/tot*100 : 0 }, segStats(by[i])));
 }
 function bdFlag(seg, blended, minShare){
-  if(seg.cpl==null || !blended || seg.share<minShare || (seg.leads!=null && seg.leads<5) || (seg.spend!=null && seg.spend<50)) return null;
+  if(seg.cpl==null || !blended || seg.share<minShare || (seg.leads!=null && seg.leads<10) || (seg.spend!=null && seg.spend<75)) return null;
   const r = seg.cpl/blended; if(r>=1.5) return 'poor'; if(r>=1.25) return 'avg'; if(r<=.8) return 'win'; return null;
 }
 function breakdownInsights(cid, b){
-  const a = aggCamp(rowsFor('campaigns',cid,b)); const out = []; if(!a.cpl) return out;
+  const cc = clientById(cid) || {}, a = isMixed(cc) ? withKind('lead',()=>aggCamp(rowsFor('campaigns',cid,b))) : aggCamp(rowsFor('campaigns',cid,b)); const out = []; if(!a.cpl) return out;
   const dims = BD_DIMS.filter(d=>!((clientById(cid)||{}).specialAdCategory && (d==='Age'||d==='Gender'))).map(d=>[d, breakdownList(cid,b,d)]).concat([['Day Of Week', weekdayList(cid,b)]]);
-  dims.forEach(([d,list])=>{ list.forEach(s=>{ const f = bdFlag(s,a.cpl, d==='Hour Of Day'?4:12); if(f==='poor'||f==='avg') out.push({ sev:f, dim:d, text: d+': '+s.value+' costs '+fmt.usd2(s.cpl)+' per lead ('+(s.cpl/a.cpl).toFixed(2)+'x the account average) and takes '+Math.round(s.share)+'% of spend.'+(d==='Placement'?' Cost per lead only until enough tagged leads come in to show quality.':''), action: d==='Day Of Week' ? 'A daily budget cannot skip a day. Watch '+s.value+', or move to a lifetime budget with a schedule.' : d==='Hour Of Day' ? 'Info only. Meta allows ad scheduling only on lifetime budgets, so this cannot be acted on with a daily budget.' : (d==='Age'||d==='Gender') ? 'Test narrowing the targeting in a separate ad set. Do not cut '+s.value+' inside the current one.' : 'Cut or exclude '+s.value+' and move that budget to the cheaper segments.' }); if(f==='win') out.push({ sev:'win', dim:d, text: d+': '+s.value+' costs '+fmt.usd2(s.cpl)+' per lead, well under the '+fmt.usd2(a.cpl)+' average, on '+Math.round(s.share)+'% of spend.', action:(d==='Hour Of Day'||d==='Day Of Week')?'Info only. Meta allows ad scheduling only on lifetime budgets, so this cannot be acted on with a daily budget.':(d==='Age'||d==='Gender')?'Test a separate ad set aimed at '+s.value+' instead of shifting budget inside one ad set.':'Give '+s.value+' more budget.' }); }); });
+  dims.forEach(([d,list])=>{
+    /* Only trust a breakdown when it adds up to the campaign totals (same leads, same spend). Otherwise the segment costs are not real. */
+    if(d!=='Day Of Week'){ const sl = sum(list,x=>x.leads||0), ss = sum(list,x=>x.spend||0); if(sl===0) return;
+      if(!(a.leads>0 && Math.abs(sl-a.leads)/a.leads<=.2 && a.spend>0 && Math.abs(ss-a.spend)/a.spend<=.2)){ out.push({ sev:'note', dim:d, text:d+': the segment numbers do not add up to the campaign totals for this range ('+fmt.int(sl)+' leads and '+fmt.usd(ss)+' against '+fmt.int(a.leads)+' leads and '+fmt.usd(a.spend)+'), so no segment advice is shown.', action:'This clears up once the breakdown sync and the campaign totals cover the same dates and campaigns.' }); return; }
+      const top = list.slice().sort((x,y)=>y.share-x.share)[0]; if(top && top.share>=90 && (d==='Device'||d==='Platform')) return; }
+    list.forEach(s=>{ const f = bdFlag(s,a.cpl, d==='Hour Of Day'?4:12); if(f==='poor'||f==='avg') out.push({ sev:f, dim:d, text: d+': '+s.value+' costs '+fmt.usd2(s.cpl)+' per lead ('+(s.cpl/a.cpl).toFixed(2)+'x the account average) and takes '+Math.round(s.share)+'% of spend.'+(d==='Placement'?' Cost per lead only until enough tagged leads come in to show quality.':''), action: d==='Day Of Week' ? 'A daily budget cannot skip a day. Watch '+s.value+', or move to a lifetime budget with a schedule.' : d==='Hour Of Day' ? 'Info only. Meta allows ad scheduling only on lifetime budgets, so this cannot be acted on with a daily budget.' : (d==='Age'||d==='Gender') ? 'Test narrowing the targeting in a separate ad set. Do not cut '+s.value+' inside the current one.' : (d==='Device' ? 'Info only. Do not exclude a device that carries most of the spend.' : d==='Placement' ? 'Test a '+s.value+'-free ad set, or leave it. Placements cannot be cut inside one ad set without losing the audience.' : 'Cut or exclude '+s.value+' and move that budget to the cheaper segments.') }); if(f==='win') out.push({ sev:'win', dim:d, text: d+': '+s.value+' costs '+fmt.usd2(s.cpl)+' per lead, well under the '+fmt.usd2(a.cpl)+' average, on '+Math.round(s.share)+'% of spend.', action:(d==='Hour Of Day'||d==='Day Of Week')?'Info only. Meta allows ad scheduling only on lifetime budgets, so this cannot be acted on with a daily budget.':(d==='Age'||d==='Gender')?'Test a separate ad set aimed at '+s.value+' instead of shifting budget inside one ad set.':(d==='Placement'?'Test a '+s.value+'-only ad set. Budget cannot be moved between placements inside one ad set.':d==='Device'?'Info only. Devices cannot be given separate budgets inside one ad set.':'Give '+s.value+' more budget.') }); }); });
   /* Qualified rate by placement, from leads that carry the ad's placement tag (older than 72 hours so they had time to book). */
   { const pr = PL_ROWS.filter(r=>r.client===cid && r.old && inRange(r.date,b)); const byP = {};
     pr.forEach(r=>{ const o = byP[r.placement] = byP[r.placement] || { n:0, q:0 }; o.n++; if(r.rk>=1) o.q++; });
     const tgt = (goalsFor(clientById(cid)).qualifiedPct) || CONFIG.benchmarks.qualifiedFloor;
     Object.keys(byP).filter(k=>byP[k].n>=5).forEach(k=>{ const o = byP[k], rate = o.q/o.n*100;
       out.push({ sev: rate>=tgt?'win':'avg', dim:'Placement Quality', text:'Placement: '+k+' brought '+fmt.int(o.n)+' tracked leads and '+fmt.pct(rate,0)+' qualified (target '+fmt.pct(tgt,0)+').', action: rate>=tgt ? 'Quality is holding up here. Check cost per lead before moving budget.' : 'Cheap leads here are not turning into qualified ones. Weigh this before shifting budget toward it.' }); }); }
-  return out.sort((x,y)=>({poor:0,avg:1,win:2}[x.sev]-{poor:0,avg:1,win:2}[y.sev]));
+  return out.sort((x,y)=>({poor:0,avg:1,win:2,note:3}[x.sev]-{poor:0,avg:1,win:2,note:3}[y.sev]));
 }
 function creativeFormats(cid, b){
   const ads = adList(cid,b); const by = {};
@@ -1690,7 +1703,8 @@ function creativeFormats(cid, b){
 }
 function healthItems(cid){
   const rows = rowsFor('health',cid,null); const by = {};
-  rows.forEach(r=>{ const k = r.account+'|'+r.item; if(!by[k] || r.date>by[k].date) by[k] = r; });
+  const pausedAds = (DATA.adInfo||[]).filter(r=>r.client===cid && /paused/i.test(r.status||'')).map(r=>String(r.ad||'').toLowerCase()).filter(Boolean);
+  rows.forEach(r=>{ const k = r.account+'|'+r.item; if((r.status==='Warning'||r.status==='Problem') && pausedAds.some(n=>(String(r.item||'')+' '+String(r.detail||'')).toLowerCase().includes(n))) return; if(!by[k] || r.date>by[k].date) by[k] = r; });
   const ord = { Problem:0, Warning:1, OK:2 };
   return Object.values(by).sort((x,y)=>(ord[x.status]-ord[y.status]) || x.item.localeCompare(y.item));
 }
@@ -1702,7 +1716,7 @@ function opsAgg(cid, b){
 }
 function clarityAgg(rows){
   const s = sum(rows,r=>r.sessions); const w = f => s>0 ? sum(rows,r=>r[f]*r.sessions)/s : null;
-  return { sessions:s, scroll:w('scrollDepth'), engage:w('engagementSec'), dead:w('deadClickPct'), rage:w('rageClickPct'), quick:w('quickBackPct'), errors:w('scriptErrorPct'), mobile: s>0 ? sum(rows.filter(r=>r.device==='Mobile'),r=>r.sessions)/s*100 : null };
+  return { sessions:s, scroll:w('scrollDepth'), engage:w('engagementSec'), dead:w('deadClickPct'), rage:w('rageClickPct'), quick:w('quickBackPct'), errors:w('scriptErrorPct'), mobile: s>0 ? sum(rows.filter(r=>/^mobile|phone/i.test(String(r.device||'').trim())),r=>r.sessions)/s*100 : null };
 }
 function clarityPages(cid, b){
   const rows = rowsFor('clarity',cid,b); const by = {};
@@ -1877,6 +1891,14 @@ function metricScorecard(c, b, mode){
       if(x.m.id==='ctrall' && !linkOn && (x.st==='poor'||x.st==='avg'||x.st==='good')){ x.st='vol'; x.target='Starter rule is for link clicks, which are not connected yet. Shown as volume only.'; }
       if((x.m.id==='hook'||x.m.id==='hold') && x.st==='nd' && !videoLive){ x.st='na'; x.target='No video ad is running in this range. Hook and hold only apply to video.'; }
     }); }
+  { const aa = basesFor(null).allA, cur = basesFor(null).a;
+    out.forEach(x=>{
+      if(x.m.id==='roas' && !(aa.rev>0) && (x.st==='poor'||x.st==='avg')){ x.st='nd'; x.target='Revenue is not tracked yet, so this cannot be scored.'; x.txt='—'; }
+      if(x.m.id==='srrate' && !(aa.sr>0) && (x.st==='poor'||x.st==='avg')){ x.st='nd'; x.target='Funnel Classification has not been changed on any lead yet, so this cannot be scored.'; x.txt='—'; }
+      if(x.m.id==='l2s'){ const cut = addDays(TODAY,-21), end = b.end<cut ? b.end : cut, ra = end>=b.start ? aggCamp(rowsFor('campaigns',c.id,{ start:b.start, end:end })) : null;
+        if(ra && ra.leads>0){ const sold = aggCamp(rowsFor('campaigns',c.id,b)).cust; x.val = sold/ra.leads*100; x.txt = fmt.pct(x.val,1)+' <span class="small muted">('+sold+' of '+ra.leads+' leads over 3 weeks old)</span>'; x.st='vol'; x.target='Only leads older than 21 days count, so they had time for a quote and an order.'; }
+        else { x.st='nd'; x.txt='—'; x.target='No leads are older than 21 days in this range yet.'; } }
+    }); }
   const order = { good:0, avg:1, poor:2, vol:3, na:4, nd:4, nc:5 };
   out.sort((x,y)=> order[x.st]-order[y.st] || ((x.base?1:0)-(y.base?1:0)) || (x.gap!=null&&y.gap!=null ? x.gap-y.gap : 0));
   return out;
@@ -2019,7 +2041,7 @@ function phoneChart(cfg){
 }
 /* Change log: every logged change with a note, newest first, for one client (and one account for TBC). */
 function changeLogFor(c){
-  return (DATA.hours||[]).filter(r=>r.client===c.id && String(r.note||'').trim() && r.date && (!ACCT || !r.account || r.account===ACCT || (c.accounts||[]).every(a=>a.name!==r.account)))
+  return (DATA.hours||[]).filter(r=>r.client===c.id && String(r.note||'').trim() && r.date && (!ACCT || (r.account ? (r.account===ACCT || (c.accounts||[]).every(a=>a.name!==r.account)) : ((c.accounts||[]).length<2 || String(r.note||'').toLowerCase().includes(String(ACCT).toLowerCase().split(/[ ·']/)[0])))))
     .map(r=>({ date:r.date, area:r.area||'', note:String(r.note).trim() })).sort((x,y)=>y.date.localeCompare(x.date));
 }
 let CHG_MARKS = [];
@@ -2090,7 +2112,7 @@ function renderOverview(){
     + '</div>';
 
   h += '<div class="sec">Client Performance <span class="hint">Best at the top. Hover a badge for the reasons.</span></div><div class="grid g-12-8"><div class="card">';
-  ranked.forEach(x=>{ h += '<div class="alert"><div style="min-width:230px">'+tierBadge(x.s)+'</div><div style="flex:1"><div class="ttl">'+esc(x.c.name+(x.acct?' · '+x.acct:''))+'</div><div class="sub">'+esc(x.s.holdBack&&x.s.holdBack[0]?x.s.holdBack[0].label+': '+x.s.holdBack[0].value:(x.s.reason||'Nothing flagged'))+'</div></div><button class="go" data-open="'+x.c.id+'"'+(x.acct?' data-acct="'+esc(x.acct)+'"':'')+'>Open</button></div>'; });
+  ranked.forEach(x=>{ h += '<div class="alert"><div style="min-width:230px">'+tierBadge(x.s)+'</div><div style="flex:1"><div class="ttl">'+esc(x.c.name+(x.acct?' · '+x.acct:''))+'</div><div class="sub">'+esc(x.s.byLoss&&x.s.byLoss[0]?x.s.byLoss[0].label+': '+x.s.byLoss[0].value:(x.s.holdBack&&x.s.holdBack[0]?x.s.holdBack[0].label+': '+x.s.holdBack[0].value:(x.s.reason||'Nothing flagged')))+'</div></div><button class="go" data-open="'+x.c.id+'"'+(x.acct?' data-acct="'+esc(x.acct)+'"':'')+'>Open</button></div>'; });
   if(!ranked.length) h += '<div class="empty-state">No ad clients yet.</div>';
   h += '</div>';
   const A = buildAlerts();
@@ -2204,16 +2226,16 @@ function cardForInner(c, acct, sIn){
   const a = mixed ? A('lead') : A(null), aS = mixed ? A('sales') : null;
   const cplCls = g.cpl!=null && a.cpl!=null ? (a.cpl<=g.cpl?'good':a.cpl<=g.cpl*1.25?'avg':'poor') : '';
   const qCls = a.qrate!=null ? (a.qrate>=(g.qualifiedPct||CONFIG.benchmarks.qualifiedFloor)?'good':'avg') : '';
-  const top = s.holdBack && s.holdBack[0] ? s.holdBack[0] : null;
+  const top = s.byLoss && s.byLoss[0] ? s.byLoss[0] : (s.holdBack && s.holdBack[0] ? s.holdBack[0] : null);
   const fee = c.billing.model==='hourly' ? fmt.usd(c.billing.hourlyRate)+'/hr' : c.billing.fee ? fmt.usd(c.billing.fee)+'/mo' : '';
   const cell = (l,v,cls) => '<div><div class="l">'+l+'</div><div class="v '+(cls||'')+'">'+v+'</div></div>';
   const tk = tracksOf(c), rv = clientRevenue(c,b);
   let o = '';
   if(shop){ o += cell('Ad Spend',fmt.usd(a.spend))+cell('Purchases',fmt.int(a.cust||a.leads))+cell('Cost Per Purchase',fmt.usd2(a.spend&&(a.cust||a.leads)?a.spend/(a.cust||a.leads):null)); }
   else {
-    o += cell('Ad Spend',fmt.usd(a.spend))+cell('Leads',fmt.int(a.leads))+cell('Cost Per Lead',fmt.usd2(a.cpl),cplCls);
+    o += cell('Ad Spend',fmt.usd(mixed&&aS?a.spend+aS.spend:a.spend))+cell('Leads',fmt.int(a.leads))+cell('Cost Per Lead',fmt.usd2(a.cpl),cplCls);
     if(tk.qualified) o += cell('Qualified',fmt.int(a.qual)+' <span class="small muted">'+fmt.pct(a.qrate,0)+'</span>',qCls);
-    if(tk.salesReady) o += cell('Sales-Ready', (a.qual>0 && !a.sr) ? '<span class="muted">Not Updated</span>' : fmt.int(a.sr));
+    if(tk.salesReady) o += cell('Sales-Ready', (a.qual>0 && !a.sr) ? '<span class="muted">—</span>' : fmt.int(a.sr));
     if(!mixed){ o += cell(saleWord(c),fmt.int(a.cust)); o += cell('Cost Per Acquisition', a.cust>0 ? fmt.usd2(a.spend/a.cust) : '—'); }
   }
   if(mixed && aS){ o += cell('Purchases',fmt.int(aS.cust||aS.leads))+cell('Cost Per Purchase',fmt.usd2(aS.spend&&(aS.cust||aS.leads)?aS.spend/(aS.cust||aS.leads):null)); }
@@ -2227,7 +2249,7 @@ function cardForInner(c, acct, sIn){
     + '<div class="mini">'+o+'</div>'
     + (internal?'':'<div class="meta" style="margin-top:10px"><b>Hours:</b> '+fmt.dec(hrs,2)+(acct?' <span class="muted">(Whole Client, Both Accounts)</span>':'')+'</div>'+pay)
     + '<div class="issue">'+(top ? '<b>Biggest Gap:</b> '+esc(top.label)+'. '+esc(top.why) : esc(s.reason || 'Nothing flagged in this date range.'))+'</div>'
-    + '<details class="xl"><summary>How To Reach Excellent</summary>'+excellentPanel(s,true)+'</details>'
+    + '<details class="xl"><summary>'+(s.score!=null&&s.score>=85&&!s.earlyRead?'How To Stay Excellent':'How To Reach Excellent')+'</summary>'+excellentPanel(s,true)+'</details>'
     + '<button class="open" data-open="'+c.id+'"'+(acct?' data-acct="'+esc(acct)+'"':'')+'>Open Client Dashboard</button></div>';
 }
 function renderSnapshot(){
@@ -2271,7 +2293,7 @@ function renderClientDetail(c){
   const left = Math.round((c.reviewDate?parseISO(c.reviewDate)-TODAY:NaN)/864e5);
   h += '<div class="sec" id="cd-profile">Client Profile</div><div class="card"><div class="prof-grid">'
     + '<div>'+row('Business',esc(c.name))+row('Legal Name',esc(c.legal))+row('Type',esc(c.type))+row('Industry',esc(c.industry))+row('Owner / Contact',esc(c.owner)+(c.ownerRole?' ('+esc(c.ownerRole)+')':''))+row('Website',esc((ACCT && c.websiteByAccount && c.websiteByAccount[ACCT]) || c.website))+row('How We Communicate',esc(c.channel))+'</div>'
-    + '<div>'+row('Client Since',c.since?fmt.date(c.since):null)+row('Current Agreement Start',c.agreementStart?fmt.date(c.agreementStart):null)+row('Agreement Term',c.termText?esc(c.termText):c.termMonths?c.termMonths+' Months':null)+row('Agreement End',c.termEnd?fmt.date(c.termEnd):(c.endText||null))+row('Renewals',c.renewals!=null?(c.renewals===0?'0 (First Term)':c.renewals+(c.renewals===1?' Time':' Times')):null)+(c.originalTerm?row('Original Term',esc(c.originalTerm)):'')+row('Next Review',c.reviewDate?fmt.date(c.reviewDate)+(isNaN(left)?'':' ('+left+' days)'):null)+row('Plan Phase',esc(c.planPhase))+row('Confidence Phase',c.phase?esc(c.phase)+'<details style="margin-top:6px"><summary class="small" style="cursor:pointer">What The Phases Mean</summary><div class="small muted" style="margin-top:6px;line-height:1.5"><b>Curiosity:</b> Interested, still learning what we do. <b>Readiness:</b> Ready to start, wants a clear plan. <b>Uncertainty:</b> Launched, waiting on results and unsure. <b>Doubt/Hope:</b> Results are slow, wants proof it will work. <b>Trust:</b> Seeing results and believes in the process. <b>Confidence:</b> Sure of the work and open to growing it.</div></details>'+learnIcon('curve'):null)+row('Dashboard',esc(c.dashboardUrl))+row('Average Customer Value',c.customerValue?fmt.usd(c.customerValue):(function(){ const aa = aggCamp(rowsFor('campaigns',c.id,allTimeBounds())); return aa.cust>0 && aa.revenue>0 ? fmt.usd(aa.revenue/aa.cust)+' (Measured From Ads Manager)' : null; })())+'</div>'
+    + '<div>'+row('Client Since',c.since?fmt.date(c.since):null)+row('Current Agreement Start',c.agreementStart?fmt.date(c.agreementStart):null)+row('Agreement Term',c.termText?esc(c.termText):c.termMonths?c.termMonths+' Months':null)+row('Agreement End',c.termEnd?fmt.date(c.termEnd):(c.endText||null))+row('Renewals',c.renewals!=null?(c.renewals===0?'0 (First Term)':c.renewals+(c.renewals===1?' Time':' Times')):null)+(c.originalTerm?row('Original Term',esc(c.originalTerm)):'')+row('Next Review',c.reviewDate?fmt.date(c.reviewDate)+(isNaN(left)?'':' ('+left+' days)'):null)+row('Plan Phase',esc(c.planPhase))+row('Confidence Phase',c.phase?esc(c.phase)+'<details style="margin-top:6px"><summary class="small" style="cursor:pointer">What The Phases Mean</summary><div class="small muted" style="margin-top:6px;line-height:1.5"><b>Curiosity:</b> Interested, still learning what we do. <b>Readiness:</b> Ready to start, wants a clear plan. <b>Uncertainty:</b> Launched, waiting on results and unsure. <b>Doubt/Hope:</b> Results are slow, wants proof it will work. <b>Trust:</b> Seeing results and believes in the process. <b>Confidence:</b> Sure of the work and open to growing it.</div></details>'+learnIcon('curve'):null)+row('Dashboard',esc(c.dashboardUrl))+row(c.id==='c2c'?'Customer Value (First Month Only)':'Average Customer Value',c.customerValue?fmt.usd(c.customerValue)+(c.id==='c2c'?(c.monthsRetained>1?' · Lifetime about '+fmt.usd(c.customerValue*c.monthsRetained)+' plus the 10% funding fee':' · Lifetime = months retained × '+fmt.usd(c.customerValue)+' plus the 10% funding fee'):''):(function(){ const aa = aggCamp(rowsFor('campaigns',c.id,allTimeBounds())); return aa.cust>0 && aa.revenue>0 ? fmt.usd(aa.revenue/aa.cust)+' (Measured From Ads Manager)' : null; })())+'</div>'
     + '<div>'+row('Billing Model',bl.model==='hourly'?'Hourly at '+fmt.usd(bl.hourlyRate)+'/hr':bl.model==='internal'?'Internal':bl.model==='retainer+hours'?'Hourly Flexible ('+fmt.usd(bl.fee)+' for '+bl.includedHours+' hrs, extra hrs '+fmt.usd(bl.blockPrice)+' each, monthly cap '+fmt.usd(bl.cap)+')':'Retainer')+row('Monthly Fee',bl.fee?fmt.usd(bl.fee):null)+(/hours|hourly/.test(bl.model||'')?row('Included Hours',bl.includedHours?bl.includedHours+' per month':null)+row('Extra Hours',bl.blockHours?bl.blockHours+'-hour block for '+fmt.usd(bl.blockPrice)+' (paid first)':null)+row('Monthly Cap',bl.cap?fmt.usd(bl.cap):null):'')+row('Ad Accounts',(c.accounts||[]).map(x=>esc(x.platform+': '+x.name)).join('<br>')||null)+row('Services',(c.services||[]).map(esc).join('<br>')||null)+'</div></div>'
     + '<details class="fold"><summary>What We Track</summary><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">'+trackFlags(c)+'</div></details>'
     + ((c.notes||[]).length?'<details class="fold"><summary>Rules & Notes</summary><ul class="todo" style="margin-top:8px">'+c.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul></details>':'')
@@ -2280,7 +2302,7 @@ function renderClientDetail(c){
 
   /* health */
   h += '<div class="sec" id="cd-health">Health Score <span class="hint">Rated: '+esc(s.tier.label)+'</span></div>';
-  h += '<div class="card"><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:10px">'+tierBadge(s,true)+'<div class="small muted" style="max-width:520px">'+esc(s.tier.desc)+(s.score!=null?' Based on '+s.used+' factors that have data ('+Math.round(s.wtUsed||0)+'% of the full scoring weight, scaled up to 100 so a missing factor never counts as zero). Industry reference: '+esc(bench.label)+(isShopView(c)?' cost per purchase '+fmt.usd2(bench.cpa||bench.cpl)+(bench.roas?' and ROAS '+fmt.dec(bench.roas,1)+'x':''):' CPL '+fmt.usd2(bench.cpl))+(bench.exact?'':' (set an exact industry to sharpen this)')+'.'+(function(){ const miss=[]; if(!isShopView(c)&&!(c.tracks||[]).includes('qualified')) miss.push('qualified leads'); if(!mxBase(c.id,b).link) miss.push('link clicks'); if(!(c.tracks||[]).includes('revenue')) miss.push('revenue'); return miss.length?' Not connected yet: '+miss.join(', ')+'. Treat this score as provisional.':''; })():'')+'</div></div>';
+  h += '<div class="card"><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:10px">'+tierBadge(s,true)+'<div class="small muted" style="max-width:520px">'+esc(s.tier.desc)+(s.score!=null?' Based on '+s.used+' factors that have data ('+Math.round(s.wtUsed||0)+'% of the full scoring weight, rescaled so the weights total 100 and a missing factor never counts as zero). Industry reference: '+esc(bench.label)+(isShopView(c)?' cost per purchase '+fmt.usd2(bench.cpa||bench.cpl)+(bench.roas?' and ROAS '+fmt.dec(bench.roas,1)+'x':''):' CPL '+fmt.usd2(bench.cpl))+(bench.exact?'':' (set an exact industry to sharpen this)')+'.'+(function(){ const miss=[]; if(!isShopView(c)&&!(c.tracks||[]).includes('qualified')) miss.push('qualified leads'); if(!mxBase(c.id,b).link) miss.push('link clicks'); if(!(c.tracks||[]).includes('revenue')) miss.push('revenue'); return miss.length?' Not connected yet: '+miss.join(', ')+'. Treat this score as provisional.':''; })():'')+'</div></div>';
   if(!s.factors.length) h += '<div class="empty-state">'+esc(s.reason||'No ad data yet.')+'</div>';
   s.factors.forEach(f=>{ h += '<div class="fac"><div class="fn">'+esc(f.label)+learnIcon(f.learn)+'</div><div class="fv">'+esc(f.value)+'</div><div class="fw">'+esc(f.why)+' <span class="muted">'+esc(f.aim)+'</span></div><div class="fb"><div class="bar-track"><div class="bar-fill '+f.status+'" style="width:'+f.score+'%"></div></div><div class="small muted" style="margin-top:4px">'+f.score+' / 100 · '+f.weight+'%</div></div></div>'; });
   h += '</div>';
@@ -2289,10 +2311,11 @@ function renderClientDetail(c){
   if(ad){
     const gcpl = g.cpl; const mixedC = isMixed(c), aS = mixedC ? withKind('sales',()=>aggCamp(rowsFor('campaigns',c.id,b))) : a, aL = mixedC ? withKind('lead',()=>aggCamp(rowsFor('campaigns',c.id,b))) : a;
     const TK = tracksOf(c), sw = saleWord(c), sw1 = saleWord(c,false);
-    const res = [ kpi('Ad Spend', fmt.usd(a.spend), a.days+' delivery days'), kpi('Leads', fmt.int(a.leads), a.days? fmt.dec(a.leads/Math.max(1,a.days),1)+' per day':''),
+    const _tot = mixedC ? aggCamp(rowsFor('campaigns',c.id,b)) : a;
+    const res = [ kpi('Ad Spend', fmt.usd(mixedC?_tot.spend:a.spend), mixedC ? 'Lead '+fmt.usd(aL.spend)+' + catalog '+fmt.usd(aS.spend) : a.days+' delivery days'), kpi('Leads', fmt.int(a.leads), a.days? fmt.dec(a.leads/Math.max(1,a.days),1)+' per day':''),
       kpi('Cost Per Lead', fmt.usd2(aL.cpl), gcpl!=null?'Goal '+fmt.usd2(gcpl):'No goal set', { learn:'cpl', cls: gcpl!=null&&aL.cpl!=null?(aL.cpl<=gcpl?'good':aL.cpl<=gcpl*1.25?'avg':'poor'):'' }) ];
     if(TK.qualified) res.push(kpi('Qualified Leads', fmt.int(a.qual), fmt.pct(a.qrate)+' of leads', { learn:'qrate' }));
-    if(TK.salesReady) res.push(kpi('Sales-Ready Leads', (a.qual>0 && !a.sr) ? 'Not Updated' : fmt.int(a.sr), (a.qual>0 && !a.sr) ? 'Funnel Classification has not been changed yet' : (a.qual?fmt.pct(a.sr/a.qual*100,0)+' of qualified':'')));
+    if(TK.salesReady) res.push(kpi('Sales-Ready Leads', (a.qual>0 && !a.sr) ? '—' : fmt.int(a.sr), (a.qual>0 && !a.sr) ? 'Funnel Classification has not been changed yet' : (a.qual?fmt.pct(a.sr/a.qual*100,0)+' of qualified':'')));
     if(TK.customers){ const aT = (mixedC ? withKind('sales',()=>aggCamp(rowsFor('campaigns',c.id,allTimeBounds()))) : aggCamp(rowsFor('campaigns',c.id,allTimeBounds()))); res.push(kpi(sw+' Won', fmt.int(aS.cust), (aS.cust?fmt.usd(aS.spend/aS.cust)+' per '+sw1.toLowerCase()+' this range':'None this range')+(aT.cust?' · All time: '+fmt.usd(aT.spend/aT.cust)+' ('+fmt.usd(aT.spend)+' ÷ '+fmt.int(aT.cust)+')':''), { learn:'cpa' })); }
     if(TK.customers && !isShopView(c)) res.push(kpi('Lead-To-Sale Rate', a.leads?fmt.pct(aS.cust/a.leads*100,1):'—', fmt.int(aS.cust)+' of '+fmt.int(a.leads)+' leads became '+sw.toLowerCase(), { learn:'l2s' }));
     if(TK.revenue){ const rv = clientRevenue(c,b); if(TK.customers) res.push(kpi('Average Sale Value', rv&&aS.cust?fmt.usd(rv/aS.cust):'—', 'Revenue ÷ '+sw.toLowerCase(), { learn:'asv' })); res.push(kpi('Revenue Generated', rv?fmt.usd(rv):'$0', rv?'From '+fmt.int(aS.cust)+' '+sw.toLowerCase():'No revenue tracked yet', { cls:'gold' })); res.push(kpi('ROAS', rv&&a.spend?fmt.dec(rv/aS.spend,2)+'x':'—', 'Revenue ÷ ad spend', { learn:'roas', cls: rv&&a.spend?(rv/aS.spend>=1?'good':'poor'):'' })); }
@@ -2310,7 +2333,7 @@ function renderClientDetail(c){
       const mb = mxBase(c.id,b);
       res.push(kpi('Website Views', fmt.int(mb.lpv), 'People who loaded the store page'), kpi('Adds To Cart', fmt.int(mb.atc), 'Added an item to the cart'), kpi('Checkouts Started', fmt.int(mb.chk), 'Began checking out'));
       if(TK.customers){ res.push(kpi('Purchases', fmt.int(aS.cust), aS.cust?fmt.usd(aS.spend/aS.cust)+' per purchase':'Cost per purchase once one lands'), kpi('Checkout-To-Purchase Rate', mb.chk?fmt.pct(aS.cust/mb.chk*100,0):'—', fmt.int(aS.cust)+' of '+fmt.int(mb.chk)+' checkouts finished'), kpi('Average Order Value', rv&&aS.cust?fmt.usd2(rv/aS.cust):'—', 'Revenue ÷ purchases')); } }
-    const del = [ kpi('Frequency', fmt.dec(a.freq,2), 'Swap at '+CONFIG.benchmarks.frequencySwap, { learn:'frequency' }), kpi('CTR', fmt.pct(a.ctr,2), 'Starter '+fmt.pct(CONFIG.benchmarks.ctrStarter,1), { learn:'ctr' }), kpi('CPC', fmt.usd2(a.cpc), '', { learn:'cpc' }), kpi('CPM', fmt.usd2(a.cpm), '', { learn:'cpm' }), kpi('Impressions', fmt.int(a.impr), ''), kpi('Clicks', fmt.int(a.clicks), '') ];
+    const del = [ kpi('Frequency', fmt.dec(a.freq,2), 'Whole range · Swap at '+CONFIG.benchmarks.frequencySwap, { learn:'frequency' }), kpi('CTR', fmt.pct(a.ctr,2), 'Starter '+fmt.pct(CONFIG.benchmarks.ctrStarter,1), { learn:'ctr' }), kpi('CPC', fmt.usd2(a.cpc), '', { learn:'cpc' }), kpi('CPM', fmt.usd2(a.cpm), '', { learn:'cpm' }), kpi('Impressions', fmt.int(a.impr), ''), kpi('Clicks', fmt.int(a.clicks), '') ];
     /* delivery stats (impressions, clicks, CTR, CPC, CPM, frequency) live in the Ads chapter, not the top cards */
     { const P = profitStages(c,b);
       if(P && P.atTracked && P.atTracked.n===1){ const rv1 = clientRevenue(c,b), ra = aS.spend>0 && rv1 ? rv1/aS.spend : null; res.push(kpi('Return On Ad Spend', ra!=null?fmt.dec(ra,2)+'x':'—', 'Revenue ÷ ad spend (Stage 1)', { learn:'roas', cls: ra==null?'':(ra>=1?'good':'poor') })); }
@@ -2329,26 +2352,28 @@ function renderClientDetail(c){
     const worst = cl.filter(x=>x.leads>=4 && !isSalesC(x)).sort((x,y)=>y.cpl-x.cpl)[0];
     if(worst && blended && worst.cpl/blended>=1.25 && worst.spend/a.spend>=.2)
       h += '<div class="callout '+(worst.cpl/blended>=1.6?'poor':'avg')+'"><b>Blended CPL hides this.</b> Account CPL is <b>'+fmt.usd2(blended)+'</b>, but <b>'+esc(worst.name)+'</b> costs <b>'+fmt.usd2(worst.cpl)+'</b> ('+(worst.cpl/blended).toFixed(2)+'x) and takes '+Math.round(worst.spend/a.spend*100)+'% of the budget. Industry reference: '+fmt.usd2(bench.cpl)+'. '+learnIcon('blended')+'</div>';
-    h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Campaign</th><th>Platform</th><th class="num">Budget / Day</th><th class="num">Spend</th><th class="num">Share</th><th class="num">Leads</th><th class="num">Cost Per Lead</th><th class="num">Qualified</th><th class="num">Click-Through Rate</th><th class="num">Frequency</th><th>Flags</th></tr></thead><tbody>';
+    h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Campaign</th><th>Platform</th><th class="num">Budget / Day</th><th class="num">Spend</th><th class="num">Share</th><th class="num">Leads</th><th class="num">Cost Per Lead</th><th class="num">Qualified</th><th class="num">Click-Through Rate</th><th class="num">Frequency (Whole Range)</th><th>Flags</th></tr></thead><tbody>';
     cl.forEach(x=>{
       const fl = []; let sev = 'good'; const isS = isSalesC(x);
       const gc = g.cpl!=null ? g.cpl : (blended||null);
       if(!isS && x.cpl!=null && blended && x.cpl/blended>=1.6 && x.spend/a.spend>=.15){ fl.push('<span class="flag poor">CPL '+(x.cpl/blended).toFixed(1)+'x Blended</span>'); sev='poor'; }
       else if(!isS && x.cpl!=null && blended && x.cpl/blended>=1.25 && x.spend/a.spend>=.15){ fl.push('<span class="flag avg">CPL Above Blended</span>'); sev='avg'; }
-      if(!isS && g.cpl!=null && x.cpl!=null && x.cpl>g.cpl*1.6){ fl.push('<span class="flag poor">Over Goal</span>'); sev='poor'; }
+      if(!isS && g.cpl!=null && x.cpl!=null && x.cpl>g.cpl*1.25 && x.leads>=4){ const pp = x.cpl>g.cpl*1.4; fl.push('<span class="flag '+(pp?'poor':'avg')+'">Over Goal '+Math.round((x.cpl/g.cpl-1)*100)+'%</span>'); if(pp) sev='poor'; else if(sev==='good') sev='avg'; }
+      if(isS && g.cpaCeiling!=null && x.cust>=3 && x.spend/x.cust>g.cpaCeiling*1.25){ const pp = x.spend/x.cust>g.cpaCeiling*1.4; fl.push('<span class="flag '+(pp?'poor':'avg')+'">Over Goal '+Math.round((x.spend/x.cust/g.cpaCeiling-1)*100)+'%</span>'); if(pp) sev='poor'; else if(sev==='good') sev='avg'; }
+      if(isS && x.spend>=100 && x.revenue!=null && g.roas && x.revenue/x.spend<g.roas*0.8){ fl.push('<span class="flag '+(x.revenue/x.spend<g.roas*0.5?'poor':'avg')+'">Return Below Goal</span>'); if(x.revenue/x.spend<g.roas*0.5) sev='poor'; else if(sev==='good') sev='avg'; }
       if(x.freq!=null && x.freq>=CONFIG.benchmarks.frequencySwap){ fl.push('<span class="flag poor">Fatigue</span>'); sev='poor'; } else if(x.freq!=null && x.freq>CONFIG.benchmarks.frequencyWatch){ fl.push('<span class="flag avg">Frequency Rising</span>'); if(sev==='good') sev='avg'; }
       if(!isShopView(c) && (c.tracks||[]).includes('qualified') && x.qrate!=null && x.leads>=8 && x.qrate<(g.qualifiedPct||CONFIG.benchmarks.qualifiedFloor)*.8){ fl.push('<span class="flag avg">Low Qualified Rate</span>'); if(sev==='good') sev='avg'; }
       if(x.platform==='Meta' && x.ctr!=null && x.ctr<1){ fl.push('<span class="flag avg">CTR Under 1%</span>'); if(sev==='good') sev='avg'; }
       if(x.days<7 && x.spend>0 && rowsFor('campaigns',c.id,b).some(r=>r.campaign===x.name && r.spend>0 && r.date>=iso(addDays(b.end,-3)))) fl.push('<span class="flag info">New / Learning</span>');
       if(!fl.length) fl.push('<span class="flag good">Healthy</span>');
-      h += '<tr class="row-'+sev+'"><td><b>'+esc(x.name)+'</b><div class="small muted">'+esc(x.account)+'</div></td><td>'+esc(x.platform)+'</td><td class="num">'+(x.budget?fmt.usd(x.budget):'<span class="muted">Ad Set Level</span>')+'</td><td class="num">'+fmt.usd(x.spend)+'</td><td class="num">'+Math.round(x.spend/a.spend*100)+'%</td><td class="num">'+(isS?fmt.int(x.cust)+' <span class="small muted">purchase'+(x.cust===1?'':'s')+'</span>':fmt.int(x.leads))+'</td><td class="num">'+(isS?fmt.usd2(x.cust?x.spend/x.cust:null):fmt.usd2(x.cpl))+'</td><td class="num">'+((isShopView(c)||isS||!tracksOf(c).qualified||!x.leads)?'<span class="muted">'+(isShopView(c)?'—':'Not Updated')+'</span>':fmt.pct(x.qrate,0))+'</td><td class="num">'+fmt.pct(x.ctr,2)+'</td><td class="num">'+fmt.dec(x.freq,2)+'</td><td>'+fl.join('')+'</td></tr>'; });
+      h += '<tr class="row-'+sev+'"><td><b>'+esc(x.name)+'</b><div class="small muted">'+esc(x.account)+'</div></td><td>'+esc(x.platform)+'</td><td class="num">'+(x.budget?fmt.usd(x.budget):'<span class="muted">Ad Set Level</span>')+'</td><td class="num">'+fmt.usd(x.spend)+'</td><td class="num">'+Math.round(x.spend/a.spend*100)+'%</td><td class="num">'+(isS?fmt.int(x.cust)+' <span class="small muted">purchase'+(x.cust===1?'':'s')+'</span>':fmt.int(x.leads))+'</td><td class="num">'+(isS?fmt.usd2(x.cust?x.spend/x.cust:null):fmt.usd2(x.cpl))+'</td><td class="num">'+((isShopView(c)||isS||!tracksOf(c).qualified||!x.leads)?'<span class="muted">'+'—'+'</span>':fmt.pct(x.qrate,0))+'</td><td class="num">'+fmt.pct(x.ctr,2)+'</td><td class="num">'+fmt.dec(x.freq,2)+'</td><td>'+fl.join('')+'</td></tr>'; });
     if(!cl.length) h += '<tr><td colspan="11" class="empty-state">No campaigns in this range.</td></tr>';
     h += '</tbody></table></div>';
     /* ads */
     const al = adList(c.id,b);
     h += '<div class="sec" id="cd-ads">Ads & Creative <span class="hint">Frequency shown for the last 7 days</span></div>';
     if(!al.length) h += '<div class="card empty-state">No ad-level data yet.</div>'; else {
-      h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ad</th><th>Format</th><th>Campaign</th><th class="num">Spend</th><th class="num">Results</th><th class="num">Cost Per Result</th><th class="num">Click-Through Rate</th><th class="num">Frequency</th><th class="num">Hook Rate</th><th class="num">Hold Rate</th><th>Signal</th></tr></thead><tbody>';
+      h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ad</th><th>Format</th><th>Campaign</th><th class="num">Spend</th><th class="num">Results</th><th class="num">Cost Per Result</th><th class="num">Click-Through Rate</th><th class="num">Frequency (Last 7 Days)</th><th class="num">Hook Rate</th><th class="num">Hold Rate</th><th>Signal</th></tr></thead><tbody>';
       const medOf = k => { const v = al.filter(x=>x.kind===k && x.cpr!=null).map(x=>x.cpr).sort((p,q)=>p-q); return v.length ? v[Math.floor(v.length/2)] : null; }, MED = { lead:medOf('lead'), sales:medOf('sales') };
       al.forEach(x=>{ const med = MED[x.kind]; let sig = '<span class="flag good">Keep</span>', sev='good';
         if(statusKnown() && (!campOn(c.id,x.campaign) || adOff(c.id,x.campaign,x.ad))){ sig = '<span class="flag">Paused</span>'; }
@@ -2361,7 +2386,7 @@ function renderClientDetail(c){
       h += '</tbody></table></div>';
       const vids = al.filter(x=>x.hook!=null), hm = vids.map(x=>x.hook).sort((p,q)=>p-q)[Math.floor(vids.length/2)];
       if(vids.length>1){ const weak = vids.filter(x=>x.hook<hm*.75 && x.spend>=20); if(weak.length) h += '<div class="callout avg" style="margin-top:14px"><b>Weak Hook:</b> '+weak.map(x=>esc(x.ad)).join(', ')+' hold people less than the account\'s other videos in the first 3 seconds. '+learnIcon('hook')+'</div>'; }
-      const cf = creativeFormats(c.id,b); if(cf.length>1) h += '<div class="tbl-wrap" style="margin-top:14px"><table class="tbl"><thead><tr><th>Creative Format</th><th class="num">Ads</th><th class="num">Spend</th><th class="num">Leads</th><th class="num">Cost Per Lead</th><th class="num">Click-Through Rate</th></tr></thead><tbody>'+cf.map(x=>'<tr><td><b>'+esc(x.type)+'</b></td><td class="num">'+x.ads+'</td><td class="num">'+fmt.usd(x.spend)+'</td><td class="num">'+fmt.int(x.leads)+'</td><td class="num">'+fmt.usd2(x.cpl)+'</td><td class="num">'+fmt.pct(x.ctr,2)+'</td></tr>').join('')+'</tbody></table></div>'; }
+      const cf = creativeFormats(c.id,b); if(cf.length>1) h += '<div class="tbl-wrap" style="margin-top:14px"><table class="tbl"><thead><tr><th>Creative Format</th><th class="num">Ads</th><th class="num">Spend</th><th class="num">Leads</th><th class="num">Cost Per Lead</th><th class="num">Click-Through Rate</th></tr></thead><tbody>'+cf.map(x=>'<tr><td><b>'+esc(x.type)+'</b></td><td class="num">'+x.ads+'</td><td class="num">'+fmt.usd(x.spend)+'</td><td class="num">'+(x.type==='Catalog'?'<span class="muted">Purchases</span>':fmt.int(x.leads))+'</td><td class="num">'+(x.type==='Catalog'?'—':fmt.usd2(x.cpl))+'</td><td class="num">'+fmt.pct(x.ctr,2)+'</td></tr>').join('')+'</tbody></table></div>'; }
     h = h.slice(0,_shopFrom) + shopWords(h.slice(_shopFrom), c);
     /* pages */
     const pl = pageList(c.id,b); const pT = g.pageCvr!=null?g.pageCvr:CONFIG.benchmarks.pageCvrStarter;
@@ -2373,28 +2398,29 @@ function renderClientDetail(c){
       h += '</tbody></table></div>'; }
     h += renderOffer(c) + renderFollowUp(c) + renderMetricScorecard(c,b) + renderMetricScorecard(c,b,'sales') + shopWords(renderBreakdowns(c,b), c) + renderBehavior(c,b) + renderLeadOps(c,b) + renderAccountHealth(c);
     /* goals */
-    const wks = (b.days||30)/7;
+    const _dd = Math.max(1, deliveryDaysOf(rowsFor('campaigns',c.id,b))), wks = _dd/7, _short = _dd<7;
+    const aG = isMixed(c) ? withKind('lead',()=>aggCamp(rowsFor('campaigns',c.id,b))) : a;
     const gl = [
-      [isShopView(c)?'Cost Per Purchase':'Cost Per Lead', isShopView(c)?(g.cpaCeiling!=null?fmt.usd2(g.cpaCeiling):null):(g.cpl!=null?fmt.usd2(g.cpl):null), isShopView(c)?fmt.usd2(a.cust?a.spend/a.cust:null):fmt.usd2(a.cpl), (isShopView(c)?(g.cpaCeiling!=null&&a.cust):(g.cpl!=null&&a.cpl!=null))?Math.min(100,isShopView(c)?g.cpaCeiling/(a.spend/a.cust)*100:g.cpl/a.cpl*100):null, 'cpl', (function(){ const cost = isShopView(c)?(a.cust?a.spend/a.cust:null):a.cpl, goal = isShopView(c)?g.cpaCeiling:g.cpl; if(cost==null||!goal) return null; return cost<=goal ? Math.round((1-cost/goal)*100)+'% Under Goal (lower is better)' : Math.round((cost/goal-1)*100)+'% Over Goal (lower is better)'; })() ],
-      [isShopView(c)?'Purchases Per Week':'Leads Per Week', g.leadsPerWeek!=null?g.leadsPerWeek:null, fmt.dec((isShopView(c)?a.cust:a.leads)/wks,1), g.leadsPerWeek?Math.min(100,(isShopView(c)?a.cust:a.leads)/wks/g.leadsPerWeek*100):null, 'leads'],
-      ...(tracksOf(c).qualified ? [['Qualified Rate', g.qualifiedPct!=null?fmt.pct(g.qualifiedPct,0):fmt.pct(CONFIG.benchmarks.qualifiedFloor,0)+' (ZKC Floor)', fmt.pct(a.qrate), a.qrate!=null?Math.min(100,a.qrate/(g.qualifiedPct||CONFIG.benchmarks.qualifiedFloor)*100):null, 'qrate']] : []),
-      ['Daily Budget', g.budgetDay!=null?fmt.usd(g.budgetDay)+' planned':null, (function(){ const cur = sum(campaignList(c.id,b).filter(x=>campOn(c.id,x.name)),x=>x.budget||0); return (cur?'Budget now '+fmt.usd(cur)+' · ':'')+'Avg spend '+(a.days?fmt.usd(a.spend/Math.max(1,b.days||a.days)):'—'); })(), g.budgetDay&&a.days?Math.min(100,a.spend/Math.max(1,b.days||a.days)/g.budgetDay*100):null, 'pacing']
+      [isShopView(c)?'Cost Per Purchase':'Cost Per Lead', isShopView(c)?(g.cpaCeiling!=null?fmt.usd2(g.cpaCeiling):null):(g.cpl!=null?fmt.usd2(g.cpl):null), isShopView(c)?fmt.usd2(aG.cust?aG.spend/aG.cust:null):fmt.usd2(aG.cpl), (isShopView(c)?(g.cpaCeiling!=null&&aG.cust):(g.cpl!=null&&aG.cpl!=null))?Math.min(100,isShopView(c)?g.cpaCeiling/(aG.spend/aG.cust)*100:g.cpl/aG.cpl*100):null, 'cpl', (function(){ const cost = isShopView(c)?(aG.cust?aG.spend/aG.cust:null):aG.cpl, goal = isShopView(c)?g.cpaCeiling:g.cpl; if(cost==null||!goal) return null; return cost<=goal ? Math.round((1-cost/goal)*100)+'% Under Goal (lower is better)' : Math.round((cost/goal-1)*100)+'% Over Goal (lower is better)'; })() ],
+      [(isShopView(c)?'Purchases Per Week':'Leads Per Week')+(_short?' (Pace)':''), g.leadsPerWeek!=null?g.leadsPerWeek:null, fmt.dec((isShopView(c)?aG.cust:aG.leads)/wks,1), g.leadsPerWeek?(isShopView(c)?aG.cust:aG.leads)/wks/g.leadsPerWeek*100:null, 'leads', (g.leadsPerWeek?Math.round((isShopView(c)?aG.cust:aG.leads)/wks/g.leadsPerWeek*100)+'% of goal'+(_short?' pace (under 7 days)':''):null)],
+      ...(tracksOf(c).qualified ? [['Qualified Rate', g.qualifiedPct!=null?fmt.pct(g.qualifiedPct,0):fmt.pct(CONFIG.benchmarks.qualifiedFloor,0)+' (ZKC Floor)', fmt.pct(aG.qrate), aG.qrate!=null?Math.min(100,aG.qrate/(g.qualifiedPct||CONFIG.benchmarks.qualifiedFloor)*100):null, 'qrate']] : []),
+      ['Daily Budget'+(_short?' (Pace)':''), (function(){ const P = pacingInfo(c,rowsFor('campaigns',c.id,b),b,g); return P.perDay!=null ? fmt.usd(P.perDay)+' planned avg' : (g.budgetDay!=null?fmt.usd(g.budgetDay)+' planned':null); })(), (function(){ const cur = sum(campaignList(c.id,b).filter(x=>campOn(c.id,x.name)),x=>x.budget||0); return (cur?'Budget now '+fmt.usd(cur)+' · ':'')+'Avg spend '+(a.spend>0?fmt.usd(a.spend/_dd):'—'); })(), (function(){ const P = pacingInfo(c,rowsFor('campaigns',c.id,b),b,g); return P.perDay&&a.spend>0 ? a.spend/_dd/P.perDay*100 : null; })(), 'pacing', (function(){ const P = pacingInfo(c,rowsFor('campaigns',c.id,b),b,g); return P.perDay&&a.spend>0 ? Math.round(a.spend/_dd/P.perDay*100)+'% of planned average'+(_short?' (under 7 days, over-delivery is normal)':'') : null; })()]
     ];
     h += '<div class="sec" id="cd-goals">Goals Vs Where We Are</div><div class="card">';
-    gl.forEach(x=>{ h += '<div class="fac"><div class="fn">'+esc(x[0])+learnIcon(x[4])+'</div><div class="fv">'+esc(String(x[2]))+'</div><div class="fw">'+(x[1]!=null?'Goal: <b>'+esc(String(x[1]))+'</b>':'<span class="muted">No goal set. Scoring uses the client\'s own baseline until a goal is added.</span>')+'</div><div class="fb">'+(x[3]!=null?'<div class="bar-track"><div class="bar-fill '+(x[3]>=95?'good':x[3]>=70?'avg':'poor')+'" style="width:'+x[3]+'%"></div></div><div class="small muted" style="margin-top:4px">'+(x[5]||Math.round(x[3])+'% of goal')+'</div>':'')+'</div></div>'; });
+    gl.forEach(x=>{ h += '<div class="fac"><div class="fn">'+esc(x[0])+learnIcon(x[4])+'</div><div class="fv">'+esc(String(x[2]))+'</div><div class="fw">'+(x[1]!=null?'Goal: <b>'+esc(String(x[1]))+'</b>':'<span class="muted">No goal set. Scoring uses the client\'s own baseline until a goal is added.</span>')+'</div><div class="fb">'+(x[3]!=null?'<div class="bar-track"><div class="bar-fill '+(x[3]>=95?'good':x[3]>=70?'avg':'poor')+'" style="width:'+Math.min(100,x[3])+'%"></div></div><div class="small muted" style="margin-top:4px">'+(x[5]||Math.round(x[3])+'% of goal')+'</div>':'')+'</div></div>'; });
     h += '</div>';
     /* funnel */
     { const fk = tracksOf(c);
       const funnelCard = (title, stg) => '<div class="sec" id="cd-funnel">'+title+' <span class="hint">Only the stages we track for this client</span></div><div class="card"><div class="funnel">'
         + stg.map((x,i,arr)=>{ const w = stg[0][1]>0 ? Math.max(6, Math.log10(Math.max(1,x[1]))/Math.log10(Math.max(10,stg[0][1]))*100) : 6; const pr = i>0 && arr[i-1][1]>0 ? (x[1]/arr[i-1][1]*100) : null; return '<div class="row"><div class="lbl">'+x[0]+'</div><div class="bar" style="width:'+w+'%">'+fmt.int(x[1])+'</div><div class="pct">'+(pr!=null?fmt.pct(pr,1)+' of previous':'')+'</div></div>'; }).join('')
         + '</div><div class="small muted" style="margin-top:12px">Bars are log-scaled so small stages stay visible.</div></div>';
-      const purchaseStages = (aa, mb) => [['Impressions',aa.impr],['Clicks (All Types)',aa.clicks],['Website Views',mb.lpv],['Adds To Cart',mb.atc],['Checkouts Started',mb.chk],['Purchases',aa.cust]].filter(x=>x[1]>0||x[0]==='Impressions'||x[0]==='Clicks (All Types)'||x[0]==='Purchases');
+      const purchaseStages = (aa, mb) => [['Impressions',aa.impr],['Link Clicks',aa.link>0?aa.link:aa.clicks],['Website Views',mb.lpv],['Adds To Cart',mb.atc],['Checkouts Started',mb.chk],['Purchases',aa.cust]].filter(x=>x[1]>0||x[0]==='Impressions'||x[0]==='Clicks (All Types)'||x[0]==='Purchases');
       if(isMixed(c)){
         const aLd = withKind('lead',()=>aggCamp(rowsFor('campaigns',c.id,b))), aSl = withKind('sales',()=>aggCamp(rowsFor('campaigns',c.id,b))), mbS = withKind('sales',()=>mxBase(c.id,b));
-        const ls = [['Impressions',aLd.impr],['Clicks (All Types)',aLd.clicks],['Leads',aLd.leads]]; if(fk.qualified) ls.push(['Qualified',aLd.qual]);
+        const ls = [['Impressions',aLd.impr],['Link Clicks',aLd.link>0?aLd.link:aLd.clicks],['Leads',aLd.leads]]; if(fk.qualified) ls.push(['Qualified',aLd.qual]);
         h += funnelCard('Lead Funnel', ls) + funnelCard('Purchase Funnel', purchaseStages(aSl, mbS));
       } else if(isShopView(c)){ h += funnelCard('Purchase Funnel', purchaseStages(a, mxBase(c.id,b))); }
-      else { const stg = [['Impressions',a.impr],['Clicks (All Types)',a.clicks],['Leads',a.leads]]; if(fk.qualified) stg.push(['Qualified',a.qual]); if(fk.salesReady) stg.push(['Sales-Ready',a.sr]); if(fk.customers) stg.push([saleWord(c),a.cust]); h += funnelCard('Lead Funnel', stg); } }
+      else { const stg = [['Impressions',a.impr],['Link Clicks',a.link>0?a.link:a.clicks],['Leads',a.leads]]; if(fk.qualified) stg.push(['Qualified',a.qual]); if(fk.salesReady) stg.push(['Sales-Ready',a.sr]); if(fk.customers) stg.push([saleWord(c),a.cust]); h += funnelCard('Lead Funnel', stg); } }
     h += renderJourney(c, s) + renderProfitSection(c, b);
   } else {
     h += '<div class="sec" id="cd-numbers">The Numbers</div><div class="card empty-state">No ad accounts tracked for this client yet.</div>';
@@ -2405,23 +2431,23 @@ function renderClientDetail(c){
   const ms = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1); const hMonth = sum(rowsFor('hours',c.id,{start:ms,end:TODAY}),r=>r.hours);
   const hourlyPay = bl.model==='hourly' && bl.hourlyRate;
   h += '<div class="sec" id="cd-hours">Hours & Billing</div><div class="grid '+(hourlyPay?'g5':'g4')+'" style="margin-bottom:14px">'
-    + kpi('Hours Logged', fmt.hrs(hTot), esc(b.label))
+    + kpi('Hours Logged', (hTot===0 && !hr.length && !DATA.hours.some(r=>r.client===c.id)) ? 'Not Tracked' : fmt.hrs(hTot), (hTot===0 && !hr.length) ? 'No hours logged in this range' : esc(b.label))
     + kpi('Hours This Month', fmt.hrs(hMonth), bl.includedHours?'Of '+bl.includedHours+' included':'No cap', { cls: bl.includedHours && hMonth>=bl.includedHours?'avg':'' })
-    + kpi('Hours Left This Month', bl.includedHours? fmt.hrs(Math.max(0,bl.includedHours-hMonth)) : '—', bl.includedHours? 'Extra hours: '+fmt.usd(bl.blockPrice)+' per '+bl.blockHours+' hrs':'')
+    + kpi('Hours Left This Month', bl.includedHours? fmt.hrs(Math.max(0,bl.includedHours-hMonth)) : '—', bl.includedHours? (bl.blockPrice>0&&bl.blockHours>0 ? 'Extra hours: '+fmt.usd(bl.blockPrice)+' per '+bl.blockHours+' hrs' : 'No extra-hour rate') :'')
     + kpi('Effective Rate', (()=>{ if(!/hours|hourly/.test(bl.model||'')) return 'N/A'; const p = bizStats().per[c.id]; return p && p.rate!=null ? fmt.usd(p.rate,0)+'/hr' : '—'; })(), /hours|hourly/.test(bl.model||'') ? 'Floor '+fmt.usd(CONFIG.targets.hourlyFloor) : 'Flat retainer, hours not tracked', { learn:'eff' })
     + (hourlyPay ? kpi('Pay Owed', fmt.usd(hTot*bl.hourlyRate), fmt.dec(hTot,2)+' hrs × '+fmt.usd(bl.hourlyRate)+'/hr', { cls:'gold' }) : '')
     + '</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Area</th><th class="num">Hours</th><th>Change</th></tr></thead><tbody>'
     + hr.slice(-8).reverse().map(r=>'<tr><td>'+fmt.date(r.date)+'</td><td>'+esc(r.area)+'</td><td class="num">'+fmt.dec(r.hours,2)+'</td><td class="muted">'+esc(r.note)+'</td></tr>').join('')
     + (hr.length?'':'<tr><td colspan="4" class="empty-state">No hours logged in this range.</td></tr>') + '</tbody></table></div>';
   const pays = DATA.payments.filter(p=>p.client===c.id).sort((x,y)=>y.date.localeCompare(x.date)).slice(0,6);
-  if(pays.length) h += '<div class="tbl-wrap" style="margin-top:14px"><table class="tbl"><thead><tr><th>Date Paid</th><th>Type</th><th class="num">Amount</th><th>Status</th><th>Expected</th></tr></thead><tbody>'+((c.billingDay&&c.billing.model.indexOf('retainer')===0)?(function(){ let d = new Date(TODAY.getFullYear(), TODAY.getMonth(), c.billingDay); if(d<=TODAY) d = new Date(TODAY.getFullYear(), TODAY.getMonth()+1, c.billingDay); return '<tr><td>—</td><td>Retainer (Next)</td><td class="num">'+fmt.usd(c.billing.fee)+'</td><td><span class="flag info">Upcoming</span></td><td>'+fmt.date(iso(d))+'</td></tr>'; })():'')+pays.map(p=>'<tr><td>'+fmt.date(p.date)+'</td><td>'+esc(p.type)+' '+esc(p.invoice)+'</td><td class="num">'+fmt.usd(p.amount)+'</td><td><span class="flag '+(p.status==='Paid'?'good':p.status==='Overdue'?'poor':'info')+'">'+esc(p.status)+'</span></td><td>'+(p.expected?fmt.date(p.expected):'—')+'</td></tr>').join('')+'</tbody></table></div>';
+  if(pays.length) h += '<div class="tbl-wrap" style="margin-top:14px"><table class="tbl"><thead><tr><th>Date Paid</th><th>Type</th><th class="num">Amount</th><th>Status</th><th>Expected</th></tr></thead><tbody>'+((c.billingDay&&c.billing.model.indexOf('retainer')===0)?(function(){ let d = new Date(TODAY.getFullYear(), TODAY.getMonth(), c.billingDay); if(d<=TODAY) d = new Date(TODAY.getFullYear(), TODAY.getMonth()+1, c.billingDay); return '<tr><td>—</td><td>Retainer (Next)</td><td class="num">'+fmt.usd(c.billing.fee)+'</td><td><span class="flag info">Upcoming</span></td><td>'+fmt.date(iso(d))+'</td></tr>'; })():'')+pays.map(p=>'<tr><td>'+fmt.date(p.date)+'</td><td>'+esc((p.type==='Retainer' && /hours|hourly/.test(c.billing.model)) ? 'Hourly Plan' : p.type)+' '+esc(p.invoice)+'</td><td class="num">'+fmt.usd(p.amount)+'</td><td><span class="flag '+(p.status==='Paid'?'good':p.status==='Overdue'?'poor':'info')+'">'+esc(p.status)+'</span></td><td>'+(p.expected?fmt.date(p.expected):'—')+'</td></tr>').join('')+'</tbody></table></div>';
 
   /* next actions */
   const A = buildAlerts().filter(x=>x.client===c.id && (!ACCT || !x.acct || x.acct===ACCT));
-  h += '<div class="sec" id="cd-summary">Summary <span class="hint">Start here · '+esc(b.label)+'</span></div><div class="card"><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:14px">'+tierBadge(s,true)+'<div class="small muted" style="max-width:640px">'+esc(s.holdBack&&s.holdBack[0] ? 'Biggest gap: '+s.holdBack[0].label+'. '+s.holdBack[0].why : (s.reason||s.tier.desc))+'</div></div><div class="kpi-label" style="margin-bottom:8px">What To Do Next</div>';
+  h += '<div class="sec" id="cd-summary">Summary <span class="hint">Start here · '+esc(b.label)+'</span></div><div class="card"><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:14px">'+tierBadge(s,true)+'<div class="small muted" style="max-width:640px">'+esc((s.byLoss&&s.byLoss[0]) ? 'Biggest gap: '+s.byLoss[0].label+'. '+s.byLoss[0].why : (s.holdBack&&s.holdBack[0]) ? 'Biggest gap: '+s.holdBack[0].label+'. '+s.holdBack[0].why : (s.reason||s.tier.desc))+'</div></div><div class="kpi-label" style="margin-bottom:8px">What To Do Next</div>';
   if(!A.length) h += '<div class="empty-state">Nothing flagged. Keep the weekly routine going and document what is working.</div>';
   else h += moreList(A.map(x=>'<li><span class="sev '+x.sev+'" style="display:inline-block"></span><b>'+esc(x.title)+'.</b> '+esc(x.detail)+' <span class="muted">'+esc(x.action)+'</span></li>'), 3, 'ul');
-  h += '<details class="xl" style="margin-top:14px"><summary>How To Reach Excellent</summary>'+excellentPanel(s,false)+'</details>';
+  h += '<details class="xl" style="margin-top:14px"><summary>'+(s.score!=null&&s.score>=85&&!s.earlyRead?'How To Stay Excellent':'How To Reach Excellent')+'</summary>'+excellentPanel(s,false)+'</details>';
   h += '</div>';
   h += '<div class="sec" id="cd-analysis">Performance Analysis</div><div class="card"><button class="btn" data-analyze="'+c.id+'">Analyze This Client</button><div class="small muted" style="margin-top:8px">Reads all the numbers above and explains what is working, what is not and why.</div><div id="an-out-'+c.id+'" style="margin-top:14px"></div></div>';
   let parts = h.split(/(?=<div class="sec" id="cd-)/); const head = parts.shift();
@@ -2462,17 +2488,19 @@ function trackFlags(c){
 /* ---- Customer Journey strip ---- */
 function journeyStatus(c, name, sc, b){
   const n = name.toLowerCase(), tk = tracksOf(c), a = aggCamp(rowsFor('campaigns',c.id,b));
-  if(n==='marketing' || n==='channels'){ if(sc.score==null) return { st:'none', note:'Not enough ad data yet.' }; const zero = sc.factors && sc.factors.some(f=>f.ratio>=9); return { st: zero?'poor':sc.score>=70?'good':sc.score>=50?'avg':'poor', note:'Paid ads health score '+sc.score+' of 100'+(zero?', with spend and no results':'')+'. 70 or more is On Track, 50 to 69 Needs Improvement, under 50 needs Immediate Attention.'+(sc.holdBack&&sc.holdBack[0]?' Biggest gap: '+sc.holdBack[0].label+'.':'') }; }
-  if(n==='offer'){ const o = offerOf(c), els = (o&&o.elements)||{}, ks = Object.keys(els).filter(k=>els[k].status && els[k].status!=='na'); if(ks.length){ const y = ks.filter(k=>els[k].status==='yes').length, r = y/ks.length; return { st: r>=.8?'good':r>=.5?'avg':'poor', note:y+' of '+ks.length+' offer elements are strong (80% or more is On Track, 50% or more Needs Improvement).' }; } }
+  if(n==='marketing' || n==='channels'){ if(sc.score==null) return { st:'none', note:'Not enough ad data yet.' }; const zero = sc.factors && sc.factors.some(f=>f.ratio>=9); return { st: zero?'poor':sc.score>=70?'good':sc.score>=50?'avg':'poor', note:'Paid ads health score '+sc.score+' of 100'+(zero?', with spend and no results':'')+'. 70 or more is On Track, 50 to 69 Needs Improvement, under 50 needs Immediate Attention.'+(sc.holdBack&&sc.holdBack[0]?' Biggest gap: '+(sc.byLoss&&sc.byLoss[0]?sc.byLoss[0].label:sc.holdBack[0].label)+'.':'') }; }
+  if(n==='offer'){ const o = offerOf(c), els = (o&&o.elements)||{}, ks = Object.keys(els).filter(k=>els[k].status && els[k].status!=='na'); if(ks.length){ const ob = offerBoxes(els), y = ob.strong, r = ob.total? y/ob.total : 0; return { st: r>=.8?'good':r>=.5?'avg':'poor', note:y+' of '+ob.total+' offer boxes are strong (80% or more is On Track, 50% or more Needs Improvement).' }; } }
   if(n==='landing page' && isShopView(c)){ const mb = mxBase(c.id,b); if(mb.lpv>0){ const r = mb.atc/mb.lpv*100; return { st: r>=8?'good':r>=4?'avg':'poor', note:fmt.int(mb.lpv)+' website views, '+fmt.int(mb.atc)+' adds to cart ('+fmt.pct(r,1)+') and '+fmt.int(mb.chk)+' checkouts started. Starter rule: 8% of views adding to cart is On Track, 4% Needs Improvement.' }; } }
   if(n==='landing page'){ const f = sc.factors.find(x=>x.key==='page'); return f ? { st: f.score>=85?'good':f.score>=60?'avg':'poor', note:f.why } : { st:'none', note:'No landing page data yet.' }; }
   if(n==='onboarding' && c.id==='c2c'){ return { st:'none', note:'Not tracked yet. This needs a "SmartCredit completed" tag in GHL, and that tag does not exist yet.' }; }
   if(n==='ai intake' && a.replied>0){ const r = a.bookedTag/a.replied*100; return { st: r>=30?'good':r>=15?'avg':'poor', note:fmt.int(a.bookedTag)+' booked out of '+fmt.int(a.replied)+' who replied ('+fmt.pct(r,0)+'). Starter rule: 30% good, 15% watch. Counted from the GHL tags.' }; }
+  if(n==='sales' && !isShopView(c)){ const A = withKind(isMixed(c)?'lead':null, ()=>aggCamp(rowsFor('campaigns',c.id,{ start:addDays(TODAY,-60), end:addDays(TODAY,-21) }))), W = aggCamp(rowsFor('campaigns',c.id,{ start:addDays(TODAY,-60), end:addDays(TODAY,-1) }));
+    if(A.leads>=10 && W.cust===0) return { st: A.leads>=20?'poor':'avg', note:fmt.int(A.leads)+' leads are more than 3 weeks old and none of them became a customer. This is the biggest gap in the business, so look at the sales process first (follow-up, quote, close).' }; }
   if(n==='sales' && tk.salesReady && a.qual>0 && a.sr===0) return { st:'none', note:'Not updated. The Funnel Classification in GHL has not been changed on any lead yet, so this cannot be scored.' };
   if(n==='sales' && tk.salesReady && a.qual>0){ const r = a.sr/a.qual*100; return { st: r>=25?'good':r>=15?'avg':'poor', note:fmt.pct(r,0)+' of qualified leads became sales-ready (starter rule: 25% good, 15% watch).' }; }
   if(n==='acquisition' && tk.customers && b.days){ const prev = aggCamp(rowsFor('campaigns',c.id,{ start:addDays(b.start,-b.days), end:addDays(b.start,-1) })).cust; return { st: a.cust>prev?'good':a.cust===prev?'avg':'poor', note: fmt.int(a.cust)+' '+saleWord(c).toLowerCase()+' this period vs '+fmt.int(prev)+' the period before.' }; }
   if((n==='customer service & booking' || n==='customer service') && tk.ops){ const o = opsAgg(c.id,b); if(o && o.showPct!=null) return { st: o.showPct>=CONFIG.benchmarks.showRatePct?'good':o.showPct>=CONFIG.benchmarks.showRatePct*.8?'avg':'poor', note:fmt.pct(o.showPct,0)+' of booked appointments showed (starter rule '+CONFIG.benchmarks.showRatePct+'%).' }; }
-  if(n==='customer service' && !tk.ops && c.followUp && /automated|ai/i.test(c.followUp.aiName||'') && a.leads>0) return { st:'good', note:'The automated follow-up texts and emails every new lead about 4 minutes after the form. Reply and booking rates are not tracked for this client yet, so this only confirms the follow-up is running.' };
+  if(n==='customer service' && !tk.ops && c.followUp && /automated|ai/i.test(c.followUp.aiName||'') && a.leads>0) return { st:'none', note:'Not tracked yet. The automated follow-up is running, but reply time and booking rate are not recorded, so we cannot score this stage.' };
   if(n==='customer service & booking' && !tk.ops && tk.qualified && a.leads>0){ const g = goalsFor(c).qualifiedPct||CONFIG.benchmarks.qualifiedFloor; return { st: a.qrate>=g?'good':a.qrate>=g*.8?'avg':'poor', note:fmt.pct(a.qrate,0)+' of leads booked an appointment (goal '+g+'%).' }; }
   if(n==='ai intake' && tk.ops){ const o = opsAgg(c.id,b); if(o && o.respPct!=null) return { st: o.respPct>=90?'good':o.respPct>=75?'avg':'poor', note:fmt.pct(o.respPct,0)+' of leads got a response, in '+fmt.dec(o.avgMin,1)+' minutes on average.' }; }
   return { st:'none', note:'No data yet. This stage has no checks defined for this client.' };
@@ -2487,7 +2515,7 @@ function renderJourney(c, sc){
   const cnt = k => R.filter(r=>r.st===k).length;
   const why = { offer:'The offer is what makes a stranger say yes. A weak offer makes every ad dollar work harder.', marketing:'Ads fill the top of the funnel. If cost per result drifts up, everything behind it gets more expensive.', 'landing page':'The page turns clicks into leads. A leaky page wastes ad spend that already happened.', 'ai intake':'Fast first contact keeps a lead warm. Slow replies lose people to whoever answers first.', 'customer service & booking':'Leads only become sales if they book and show up.', 'customer service':'Leads only become sales if they book and show up.', sales:'This is where leads turn into money. Small gains here lift every stage before it.', acquisition:'Closed customers are the proof the whole chain works.', onboarding:'A smooth start keeps customers from backing out after they buy.', funding:'The end result clients are paying for.', 'customer experience':'Happy customers come back and refer others.', retention:'Keeping customers costs less than finding new ones.' };
   const drives = (r,i) => { const n = r.name.toLowerCase(); if((n==='marketing'||n==='channels') && sc.factors){ const low = sc.factors.slice().sort((x,y)=>(x.score*1)-(y.score*1)).slice(0,3); return low.map(f=>f.label+' ('+f.score+'/100)').join(', ')+'.'; } return r.note; };
-  const todo = (r,i) => { const n = r.name.toLowerCase(); if((n==='marketing'||n==='channels') && sc.holdBack && sc.holdBack[0]) return sc.holdBack[0].aim || ('Fix '+sc.holdBack[0].label+' first.'); if(r.st==='good') return 'Keep watching it. Nothing needs changing right now.'; if(r.st==='none') return 'Keep collecting data. A score appears once there is enough to judge.'; return 'Review this stage this week and decide the one change that moves it.'; };
+  const todo = (r,i) => { const n = r.name.toLowerCase(); if((n==='marketing'||n==='channels') && ((sc.byLoss&&sc.byLoss[0])||(sc.holdBack&&sc.holdBack[0]))){ const g1 = (sc.byLoss&&sc.byLoss[0])||sc.holdBack[0]; return g1.aim || ('Fix '+g1.label+' first.'); } if(r.st==='good') return 'Keep watching it. Nothing needs changing right now.'; if(r.st==='none') return 'Keep collecting data. A score appears once there is enough to judge.'; return 'Review this stage this week and decide the one change that moves it.'; };
   const uid = 'jn'+Math.random().toString(36).slice(2,7);
   let h = '<div class="sec" id="cd-journey">Customer Journey <span class="hint">Where the baton drops. Click a stage or step through them.</span></div><div class="card jn2" id="'+uid+'" data-n="'+N+'">';
   h += '<div class="jn2-pills">'+['poor','avg','good','none'].map(k=>'<span class="jn2-pill" style="--c:'+col[k]+'"><i></i>'+cnt(k)+' '+lab[k]+'</span>').join('')+'</div>';
@@ -2528,8 +2556,8 @@ function renderProfitSection(c, b){
     h += '<div class="stage '+cls+'" '+tipAttr('<div class="tt">Stage '+s.n+': '+esc(s.name)+'</div><div>'+esc(s.calc)+'</div><div class="tr">'+esc(s.parts)+'</div>'+(s.n===1?'<div class="tr">3.0x ROAS means $3 back for every $1 spent. The profit is $2 for every $1, a 2.0x net return.</div>':''))+'><div class="sn">Stage '+s.n+'</div><div class="sname">'+esc(s.name)+'</div><div class="sval">'+val+'</div><div class="ssub">'+esc(sub)+'</div></div>';
   });
   h += '</div>';
-  if(P.next){ const n = P.next; const short = Math.max(0, -n.profit); h += '<div class="callout '+(n.n===1?'poor':'avg')+'" style="margin-top:14px"><b>Next Goal: Stage '+n.n+' ('+esc(n.short)+').</b> '+(n.profit>0?'Already profitable.':'It is short by <b>'+fmt.usd(short)+'</b> this period. Reaching it takes about <b>'+fmt.usd(n.reqRev)+'</b> in revenue'+(n.reqRoas?' (a <b>'+fmt.dec(n.reqRoas,2)+'x</b> ROAS)':'')+'.')+' <span class="muted">If it still cannot get there, raise the average sale with higher-ticket offers.</span></div>'; }
-  else if(P.achieved===P.tracked) h += '<div class="callout good" style="margin-top:14px"><b>Every stage we track is profitable.</b> Next step is deciding whether to start tracking the next stage.</div>';
+  if(P.next){ const n = P.next; const short = Math.max(0, -n.profit); h += '<div class="callout '+(n.n===1?'poor':'avg')+'" style="margin-top:14px"><b>Next Goal: Stage '+n.n+' ('+esc(n.short)+').</b> '+(n.profit>0?'Already profitable.':'It is short by <b>'+fmt.usd(short)+'</b> this period. Reaching it takes about <b>'+fmt.usd(n.reqRev)+'</b> in revenue'+(n.reqRoas?' (a <b>'+fmt.dec(n.reqRoas,2)+'x</b> ROAS)':'')+'.')+' <span class="muted">'+(function(){ const aa = aggCamp(rowsFor('campaigns',c.id,b)); return aa.cust===0 ? 'Focus on turning leads into orders.' : 'If it still cannot get there, raise the average sale with higher-ticket offers.'; })()+'</span></div>'; }
+  else if(P.achieved===P.tracked && !(function(){ const gg = goalsFor(c); return gg.roas && P.roas!=null && P.roas<gg.roas; })()) h += '<div class="callout good" style="margin-top:14px"><b>Every stage we track is profitable.</b> Next step is deciding whether to start tracking the next stage.</div>';
   return h+'</div>';
 }
 
@@ -2545,7 +2573,7 @@ function renderBreakdowns(c, b){
   const ins = breakdownInsights(c.id,b);
   if(rowsFor('breakdowns',c.id,b).length===0 && rowsFor('campaigns',c.id,b).length===0) return h+'<div class="card empty-state">No breakdown data yet.</div>';
   if(c.ageNote) h += '<div class="callout avg" style="margin-bottom:14px"><b>Age Note:</b> '+esc(c.ageNote)+'</div>';
-  if(ins.length) h += '<div class="card" style="margin-bottom:14px"><h3>What Stands Out</h3><ul class="todo">'+ins.slice(0,6).map(x=>'<li><span class="sev '+(x.sev==='win'?'good':x.sev)+'" style="display:inline-block"></span><b>'+(x.sev==='win'?'Opportunity. ':'Costly. ')+'</b>'+esc(x.text)+' <span class="muted">'+esc(x.action)+'</span></li>').join('')+'</ul></div>';
+  if(ins.length) h += '<div class="card" style="margin-bottom:14px"><h3>What Stands Out</h3><ul class="todo">'+ins.slice(0,6).map(x=>'<li><span class="sev '+(x.sev==='win'?'good':x.sev==='note'?'':x.sev)+'" style="display:inline-block"></span><b>'+(x.sev==='win'?'Opportunity. ':'Costly. ')+'</b>'+esc(x.text)+' <span class="muted">'+esc(x.action)+'</span></li>').join('')+'</ul></div>';
   else h += '<div class="callout good"><b>Nothing stands out.</b> No placement, audience, device or time window is costing far more than average.</div>';
   const cards = [['Placement','placement','rank'],['Age','audience','rank'],['Gender','audience','rank'],['Region','audience','rank'],['Device','device','rank'],['Day Of Week','timing','day'],['Hour Of Day','timing','hour']];
   h += '<div class="grid g2">';
@@ -2597,22 +2625,22 @@ function renderBehavior(c, b){
   const K = (l,v,sub,learn,flag) => kpi(l,v,sub,{ learn, cls:flag });
   const cl = (v,g,m,hb) => v==null?'':(hb ? (v>=g?'good':v>=m?'avg':'poor') : (v<=g?'good':v<=m?'avg':'poor'));
   h += '<div class="grid g4">'
-    + K('Sessions', fmt.int(t.sessions), (hasDev ? fmt.pct(t.mobile,0)+' on mobile' : 'All devices combined'))
+    + K('Sessions', fmt.int(t.sessions), (hasDev ? fmt.pct(t.mobile,0)+' on mobile' : 'All devices combined')+' · Clarity counts every visit, so it runs higher than landing page visits')
     + K('Scroll Depth', fmt.pct(t.scroll,0), (function(){ const r30 = rowsFor('clarity',c.id,{start:addDays(TODAY,-30),end:addDays(TODAY,-1)}); const t30 = r30.length ? clarityAgg(r30) : null; return 'Starter '+B.scrollDepthPct+'% or more'+(t30 && t30.scroll!=null ? ' · Own 30-day average '+fmt.pct(t30.scroll,0) : ''); })(),'scroll',cl(t.scroll,B.scrollDepthPct,B.scrollDepthPct*.7,true))
     + K('Engagement Time', fmt.dec(t.engage,0)+' sec', 'Starter '+B.engagementSec+' sec or more','engage',cl(t.engage,B.engagementSec,B.engagementSec*.7,true))
     + K('Quick-Backs', fmt.pct(t.quick,1), 'Starter under '+B.quickBackPct+'%','quickback',cl(t.quick,B.quickBackPct,B.quickBackPct*1.5,false))
     + '</div><div class="grid g4" style="margin-top:14px">'
-    + K('Dead Clicks', fmt.pct(t.dead,1), 'Starter under '+B.deadClickPct+'%','dead',cl(t.dead,B.deadClickPct,B.deadClickPct*1.6,false))
+    + K('Dead Clicks', fmt.pct(t.dead,1), 'Starter under '+B.deadClickPct+'%'+(function(){ const r7 = rowsFor('clarity',c.id,{start:addDays(TODAY,-7),end:addDays(TODAY,-1)}); const t7 = r7.length ? clarityAgg(r7) : null; return t7 && t7.dead!=null && b.days>7 ? ' · Last 7 days '+fmt.pct(t7.dead,1) : ''; })(),'dead',cl(t.dead,B.deadClickPct,B.deadClickPct*1.6,false))
     + K('Rage Clicks', fmt.pct(t.rage,1), 'Starter under '+B.rageClickPct+'%','rage',cl(t.rage,B.rageClickPct,B.rageClickPct*1.75,false))
-    + K('Script Errors', fmt.pct(t.errors,1), 'Starter under '+B.scriptErrorPct+'%'+errNote,'scripterr',cl(t.errors,B.scriptErrorPct,B.scriptErrorPct*2,false))
+    + K('Script Errors', fmt.pct(t.errors,1), 'Starter under '+B.scriptErrorPct+'%'+(errNote || ' · Includes the Facebook app browser error, which is harmless'),'scripterr',cl(t.errors,B.scriptErrorPct,B.scriptErrorPct*2,false))
     + (hasDev ? K('Mobile Share', fmt.pct(t.mobile,0), 'Of all sessions') : K('Device Split', 'Not Connected', 'Clarity feed has no device split yet'))
     + '</div>';
   const pg = clarityPages(c.id,b), cv = pageList(c.id,b); if(errNote) pg.forEach(p=>{ if(/landing page/i.test(p.page)) p.errors = t.errors; });
   h += '<div class="tbl-wrap" style="margin-top:14px"><table class="tbl"><thead><tr><th>Page</th><th class="num">Sessions</th><th class="num">Scroll Depth</th><th class="num">Engagement Time</th><th class="num">Dead Clicks</th><th class="num">Rage Clicks</th><th class="num">Quick-Backs</th><th class="num">Script Errors</th><th>Verdict</th></tr></thead><tbody>'
-    + pg.map(p=>{ const bad = [p.scroll<B.scrollDepthPct*.7, p.dead>B.deadClickPct*1.6, p.rage>B.rageClickPct*1.75, p.quick>B.quickBackPct*1.5, p.errors>B.scriptErrorPct*2].filter(Boolean).length; const warn = [p.scroll<B.scrollDepthPct, p.engage<B.engagementSec, p.dead>B.deadClickPct, p.rage>B.rageClickPct, p.quick>B.quickBackPct, p.errors>B.scriptErrorPct].filter(Boolean).length;
+    + pg.map(p=>{ const bad0 = [p.scroll<B.scrollDepthPct*.7, p.dead>B.deadClickPct*1.6, p.rage>B.rageClickPct*1.75, p.quick>B.quickBackPct*1.5].filter(Boolean).length; const _pl = pageList(c.id,b), _pv = sum(_pl,x=>x.visits), _pc = sum(_pl,x=>x.conv), _pt = (goalsFor(c).pageCvr!=null?goalsFor(c).pageCvr:B.pageCvrStarter), convOk = _pv>=15 && _pc/_pv*100>=_pt, big = b0 => p.sessions>=30 && (convOk ? b0>=2 : b0>=1); const warn = [p.scroll<B.scrollDepthPct, p.engage<B.engagementSec, p.dead>B.deadClickPct, p.rage>B.rageClickPct, p.quick>B.quickBackPct, p.errors>B.scriptErrorPct].filter(Boolean).length; const bad = big(bad0) ? bad0 : 0;
       const cell = (v,g,m,hb,f) => '<td class="num"><span class="flag '+cl(v,g,m,hb)+'">'+f+'</span></td>';
       return '<tr class="row-'+(bad?'poor':warn?'avg':'good')+'"><td><b>'+esc(p.page)+'</b></td><td class="num">'+fmt.int(p.sessions)+'</td>'+cell(p.scroll,B.scrollDepthPct,B.scrollDepthPct*.7,true,fmt.pct(p.scroll,0))+cell(p.engage,B.engagementSec,B.engagementSec*.7,true,fmt.dec(p.engage,0)+' sec')+cell(p.dead,B.deadClickPct,B.deadClickPct*1.6,false,fmt.pct(p.dead,1))+cell(p.rage,B.rageClickPct,B.rageClickPct*1.75,false,fmt.pct(p.rage,1))+cell(p.quick,B.quickBackPct,B.quickBackPct*1.5,false,fmt.pct(p.quick,1))+cell(p.errors,B.scriptErrorPct,B.scriptErrorPct*2,false,fmt.pct(p.errors,1))+'<td>'+(bad?'<span class="flag poor">Fix This Page</span>':warn?'<span class="flag avg">Needs Work</span>':'<span class="flag good">Healthy</span>')+'</td></tr>'; }).join('')+'</tbody></table></div>';
-  const dv = ['Mobile','Desktop','Tablet'].map(d=>{ const r = rows.filter(x=>x.device===d); return r.length ? Object.assign({ d }, clarityAgg(r)) : null; }).filter(Boolean);
+  const dv = ['Mobile','Desktop','Tablet'].map(d=>{ const r = rows.filter(x=>String(x.device||'').trim().toLowerCase()===d.toLowerCase()); return r.length ? Object.assign({ d }, clarityAgg(r)) : null; }).filter(Boolean);
   if(dv.length) h += '<div class="tbl-wrap" style="margin-top:14px"><table class="tbl"><thead><tr><th>Device</th><th class="num">Sessions</th><th class="num">Scroll Depth</th><th class="num">Engagement Time</th><th class="num">Dead Clicks</th><th class="num">Rage Clicks</th><th class="num">Quick-Backs</th></tr></thead><tbody>'
     + dv.map(x=>'<tr><td><b>'+x.d+'</b></td><td class="num">'+fmt.int(x.sessions)+'</td><td class="num">'+fmt.pct(x.scroll,0)+'</td><td class="num">'+fmt.dec(x.engage,0)+' sec</td><td class="num">'+fmt.pct(x.dead,1)+'</td><td class="num">'+fmt.pct(x.rage,1)+'</td><td class="num">'+fmt.pct(x.quick,1)+'</td></tr>').join('')+'</tbody></table></div>';
   const segTbl = (type, label, pretty) => { const by = {}; (DATA.claritySeg||[]).filter(r=>r.client===c.id && r.type===type && inRange(r.date,b)).forEach(r=>{ (by[r.value] = by[r.value]||[]).push(r); });
@@ -2647,8 +2675,8 @@ function deliveryTimeline(c){
   const end = iso(addDays(TODAY,-1)); if(first>end) return '';
   const runs = []; for(let d=parseISO(first); iso(d)<=end; d=addDays(d,1)){ const k = iso(d), on = (by[k]||0)>0, last = runs[runs.length-1]; if(last && last.on===on){ last.to = k; last.days++; } else runs.push({ on, from:k, to:k, days:1 }); }
   const log = changeLogFor(c), why = r => { const m = log.find(x=>x.date>=iso(addDays(parseISO(r.from),-1)) && x.date<=iso(addDays(parseISO(r.to),1)) && /payment|declin|billing|card|disapprov|restrict/i.test((x.note||'')+' '+(x.area||''))); return m ? m.note : null; };
-  const stops = runs.filter(r=>!r.on), downDays = sum(stops,r=>r.days);
-  let h = '<div class="card" style="margin-top:14px"><div class="kpi-label">Delivery Timeline</div><div class="small muted" style="margin:4px 0 10px">'+(stops.length ? 'Stopped '+stops.length+' time'+(stops.length>1?'s':'')+' · '+downDays+' day'+(downDays>1?'s':'')+' with no spend' : 'Ran every day with no stops')+'</div><ul class="todo">';
+  const stops = runs.filter(r=>!r.on), downDays = sum(stops,r=>r.days), outages = log.filter(x=>x.date>=first && /payment|declin|billing|card|disapprov|restrict|paused|stopped|went down|outage/i.test((x.note||'')+' '+(x.area||'')) && !stops.some(r=>x.date>=iso(addDays(parseISO(r.from),-1)) && x.date<=iso(addDays(parseISO(r.to),1))));
+  let h = '<div class="card" style="margin-top:14px"><div class="kpi-label">Delivery Timeline</div><div class="small muted" style="margin:4px 0 10px">'+(stops.length ? 'Stopped '+stops.length+' time'+(stops.length>1?'s':'')+' · '+downDays+' day'+(downDays>1?'s':'')+' with no spend' : (outages.length ? 'Spent every day, but '+outages.length+' interruption'+(outages.length>1?'s were':' was')+' logged' : 'Ran every day with no stops'))+'</div><ul class="todo">'+outages.slice(0,5).map(x=>'<li><b style="color:#D6453D">Interruption</b> '+fmt.short(parseISO(x.date))+' <span class="muted">· Logged: '+esc(x.note)+'</span></li>').join('');
   h += runs.slice().reverse().slice(0,10).map(r=>{ const rg = r.from===r.to ? fmt.short(parseISO(r.from)) : fmt.short(parseISO(r.from))+' To '+fmt.short(parseISO(r.to)); const w = r.on ? null : why(r);
     return '<li>'+(r.on ? '<b style="color:#2E9E6B">Ran</b> '+rg+' <span class="muted">('+r.days+' day'+(r.days>1?'s':'')+')</span>' : '<b style="color:#D6453D">Stopped</b> '+rg+' <span class="muted">('+r.days+' day'+(r.days>1?'s':'')+' with no spend'+(w?' · Logged: '+esc(w):' · Reason not recorded')+')</span>')+'</li>'; }).join('');
   return h+'</ul></div>';
@@ -2699,17 +2727,23 @@ const OFFER_ELEMENTS = [
   { k:'fulfillment', name:'Fulfillment Convenience', group:'Convenience', ask:'How easy is the process after they buy? (free returns, easy onboarding)' }
 ];
 
+function offerBoxes(els){ /* five boxes: the two Convenience rows count as one box, strong only when every assessed row is strong */
+  const st = k => els[k] && els[k].status, boxes = [['price'],['speed'],['quality'],['features'],['purchase','fulfillment']];
+  let strong = 0, total = 0;
+  boxes.forEach(ks=>{ const v = ks.map(st).filter(x=>x && x!=='na'); if(!v.length) return; total++; if(v.every(x=>x==='yes')) strong++; });
+  return { strong, total };
+}
 function renderOffer(c){
   const o = offerOf(c);
   let h = '<div class="sec" id="cd-offer">The Offer <span class="hint">What we are selling and whether it is built to convert</span></div>';
   if(!o || !(o.sells||o.goal||o.price)) return h+'<div class="card empty-state">Not filled out yet. This comes from the client checklist: what they sell, the goal, the price and the five offer elements.</div>';
   const els = o.elements || {}, lab = { yes:['good','Strong'], partial:['avg','Needs Work'], no:['poor','Missing'], na:['info',"Doesn't Apply"] };
-  const done = OFFER_ELEMENTS.filter(e=>els[e.k] && els[e.k].status==='yes').length;
+  const ob = offerBoxes(els), done = ob.strong;
   h += '<div class="card"><div class="prof-grid">'
     + '<div><div class="kpi-label">What We Sell</div><div style="font-weight:700;margin-top:4px">'+esc(o.sells||'Not filled out yet')+'</div></div>'
     + '<div><div class="kpi-label">The Goal</div><div style="font-weight:700;margin-top:4px">'+esc(o.goal||'Not filled out yet')+'</div></div>'
     + '<div><div class="kpi-label">The Price</div><div style="font-weight:700;margin-top:4px">'+esc(o.price||'Not filled out yet')+'</div></div></div></div>';
-  h += '<div class="small muted" style="margin:14px 0 8px">A high-converting offer checks five boxes (price, speed, quality, features, convenience). '+(OFFER_ELEMENTS.some(e=>els[e.k]&&els[e.k].status) ? 'Here is how this one stacks up: <b>'+done+' of '+(5-OFFER_ELEMENTS.filter(e=>els[e.k]&&els[e.k].status==='na').length)+' strong</b>.' : 'None are assessed yet. They come from the client checklist.')+'</div>';
+  h += '<div class="small muted" style="margin:14px 0 8px">A high-converting offer checks five boxes (price, speed, quality, features, convenience). '+(OFFER_ELEMENTS.some(e=>els[e.k]&&els[e.k].status) ? 'Here is how this one stacks up: <b>'+ob.strong+' of '+ob.total+' strong</b> (the two Convenience rows count as one box, strong only when both are).' : 'None are assessed yet. They come from the client checklist.')+'</div>';
   h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Element</th><th>The Question It Asks</th><th>How This Offer Handles It</th><th>Status</th></tr></thead><tbody>'
     + OFFER_ELEMENTS.map(e=>{ const x = els[e.k]||{}, l = lab[x.status]||['info','Not Assessed Yet'];
       return '<tr><td><b>'+(e.group?'Convenience · ':'')+esc(e.name)+'</b></td><td class="small">'+esc(e.ask)+'</td><td class="small">'+esc(x.note||'—')+'</td><td><span class="flag '+l[0]+'">'+l[1]+'</span></td></tr>'; }).join('')
@@ -3316,9 +3350,9 @@ function renderSetup(){
     ['expenses','One row per business expense','date, category, amount, note']
   ];
   let h = '<div class="sec">Data Connection</div><div class="card"><div class="callout '+(live?'good':'avg')+'" style="margin:0 0 12px">'+(live?'Live data is connected. Every sample number is gone.':'<b>Sample data is showing.</b> Every sample number is tagged. Paste the Master Sheet ID and tab IDs into CONFIG.data and the samples disappear on their own.')+'</div>'
-    + '<div class="small" style="line-height:1.7">The dashboard never stores anything. It reads one Master Google Sheet (published to the web) four times a day, at '+CONFIG.data.syncTimes.join(' and ')+'. Think of the Sheet as a filing cabinet and this page as the window into it. Apps Script jobs fill the cabinet on a schedule, so nothing is manual.</div></div>';
+    + '<div class="small" style="line-height:1.7">The dashboard never stores anything. It reads one Master Google Sheet (published to the web). Campaign numbers refresh every 15 minutes. Ad-level and breakdown numbers refresh eight times a day, at '+CONFIG.data.syncTimes.join(', ')+'. Think of the Sheet as a filing cabinet and this page as the window into it. Apps Script jobs fill the cabinet on a schedule, so nothing is manual.</div></div>';
   h += '<div class="sec">Master Sheet Tabs <span class="hint">Column names must match</span></div><div class="grid g2">'+tabs.map(t=>'<div class="card"><h3>'+t[0]+'</h3><div class="small muted" style="margin-bottom:8px">'+t[1]+'</div><div class="mono small" style="line-height:1.6;word-break:break-word">'+esc(t[2])+'</div></div>').join('')+'</div>';
-  h += '<div class="sec">Where Each Tab Gets Filled</div><div class="card"><ul class="todo"><li><b>campaigns, ads:</b> Apps Script pulls from each client\'s Meta and Google ad accounts four times a day. Leads, qualified, sales-ready and customers come from the CRM (GHL).</li><li><b>pages:</b> Google Analytics 4 per client landing page.</li><li><b>hours:</b> The change log sheet (one row per task) so hours are entered once.</li><li><b>payments:</b> Stripe or the invoice log. Mark pay-when-paid work as Accrued until it lands.</li><li><b>clients:</b> Edited by hand when a client signs or a goal changes.</li></ul></div>';
+  h += '<div class="sec">Where Each Tab Gets Filled</div><div class="card"><ul class="todo"><li><b>campaigns, ads:</b> Apps Script pulls campaign numbers every 15 minutes and ad-level numbers eight times a day. Leads, qualified, sales-ready and customers come from the CRM (GHL).</li><li><b>pages:</b> Google Analytics 4 per client landing page.</li><li><b>hours:</b> The change log sheet (one row per task) so hours are entered once.</li><li><b>payments:</b> Stripe or the invoice log. Mark pay-when-paid work as Accrued until it lands.</li><li><b>clients:</b> Edited by hand when a client signs or a goal changes.</li></ul></div>';
   h += '<div class="sec">Security Note</div><div class="card small" style="line-height:1.7">The access code is only a speed bump. Before real revenue data is connected, change it in CONFIG.brand.access and host the page privately.</div>';
   document.getElementById('panel-setup').innerHTML = h;
 }
@@ -3402,7 +3436,7 @@ function syncShow(){
 function stamp(){
   stampAge(); syncShow();
   const live = !!CONFIG.data.sheetId;
-  document.getElementById('data-badge').innerHTML = live ? '<span class="live-badge" title="The data is pulled four times a day"><span class="live-dot"></span>Data Updated '+(DATA.syncedAt||DATA.loadedAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' · Updates At '+CONFIG.data.syncTimes.join(' And ')+'</span>' : '<span class="sample-badge">Sample Data</span>';
+  document.getElementById('data-badge').innerHTML = live ? '<span class="live-badge" title="Campaigns refresh every 15 minutes. Ads and breakdowns refresh eight times a day."><span class="live-dot"></span>Data Updated '+(DATA.syncedAt||DATA.loadedAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' · Updates At '+CONFIG.data.syncTimes.join(' And ')+'</span>' : '<span class="sample-badge">Sample Data</span>';
   const n = document.getElementById('sample-note'); n.style.display = live?'none':'block';
   n.innerHTML = '<b>Sample Data.</b> These numbers are made up so you can see how everything works. They disappear the moment the Master Sheet is connected. Client names, plans and goals are real.';
 }
