@@ -995,6 +995,8 @@ async function loadLive(){
   const detail = ad.concat(bd), adT = detail.filter(r=>r.ad_type!==undefined || r.ad_name!==undefined), bdT = detail.filter(r=>r.dimension!==undefined);
   const clients = cl.map(clientFromRow).filter(c=>c.id && c.name);
   clients.forEach(c=>{ if(AGREEMENT_FIX[c.id]) Object.assign(c, AGREEMENT_FIX[c.id]); applyBudgetFix(c); });
+  /* ZKC is our own business. It always exists, always Internal and Active, even when the live Clients sheet has no row (or a different one) for it. */
+  { const zk = clients.find(c=>c.id==='zkc'); if(zk){ zk.type = 'Internal'; zk.status = 'Active'; } else { const zs = SAMPLE_CLIENTS.find(c=>c.id==='zkc'); if(zs) clients.push(zs); } }
   /* The Boutique COO (own sheet). A failure here never breaks the other clients. */
   let tbcCamps = [], tbcHours = [], tbcAds = [], tbcBd = [];
   const T = CONFIG.data.tbc || {};
