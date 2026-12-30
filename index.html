@@ -460,6 +460,23 @@ html{-webkit-text-size-adjust:100%}
 .rp-chk{display:inline-flex;align-items:center;gap:9px;padding:10px 16px;border:1px solid rgba(var(--gold-rgb),.45);border-radius:12px;background:#111;color:var(--gold);font-weight:700;font-size:13.5px;cursor:pointer;min-height:44px}
 .rp-chk input{width:18px;height:18px;accent-color:#D4A53A}
 .rp-chk span{color:var(--gold);font-size:13.5px;letter-spacing:.02em;text-transform:none}
+
+/* ZKC (internal) card and dashboard */
+.ccard.zkc-card{background:linear-gradient(180deg,rgba(var(--gold-rgb),.16),rgba(var(--gold-rgb),.05))!important;border:1px solid rgba(var(--gold-rgb),.6)!important}
+#dashboard.zkc-view,#dashboard.zkc-view .wrap{background:#F6EBC8}
+.zk-page .zk-hd{background:#0b0b0b;border-left:6px solid #E9C766;border-radius:14px 14px 0 0;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+.zk-hd small{font:700 10px Montserrat,Arial;letter-spacing:.14em;text-transform:uppercase;color:#E9C766}.zk-hd b{display:block;color:#fff;font-size:16px;margin-top:3px}.zk-hd .n{font-size:50px;font-weight:800;color:#E9C766;line-height:1}
+#dashboard.zkc-view .tbl-wrap{background:#fff;border:0;box-shadow:0 1px 3px rgba(0,0,0,.08)}#dashboard.zkc-view .tbl{min-width:0}#dashboard.zkc-view .tbl th,#dashboard.zkc-view .tbl td{white-space:normal;padding:10px 8px}#dashboard.zkc-view .tbl td.small,#dashboard.zkc-view .tbl td.muted{min-width:0}#dashboard.zkc-view .tbl td{color:#1a1a1a}#dashboard.zkc-view .tbl td.muted,#dashboard.zkc-view .muted{color:#777}#dashboard.zkc-view .tbl th{background:#fff;color:#8a6414}
+.zk-strip{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden}
+.zk-page .zk-hd+.zk-strip{border-radius:0 0 16px 16px}
+.zk-strip>div{padding:12px 4px;text-align:center;border-left:1px solid #eee}.zk-strip>div:first-child{border-left:0}
+.zk-strip b{display:block;font-size:19px;font-weight:800}.zk-strip span{display:block;font:700 8px Montserrat,Arial;letter-spacing:.06em;text-transform:uppercase;color:#777;margin-top:2px}.zk-strip em{display:block;font-style:normal;font-size:9px;color:#888;margin-top:2px}
+.zk-c{background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:14px}
+.zk-row{display:flex;align-items:center;gap:8px;margin:9px 0;font-size:12px}.zk-row>span{width:104px;font-weight:700;flex:none}.zk-row>em{font-style:normal;color:#777;font-size:11px;white-space:nowrap}
+.zk-bar{height:22px;background:linear-gradient(90deg,#0b0b0b,#3a2c08);border-radius:8px;color:#E9C766;font-size:11px;font-weight:800;line-height:22px;padding-left:8px;white-space:nowrap;max-width:62%}
+.zk-pf{padding:9px 0;border-top:1px solid #eee;font-size:13px}.zk-pf:first-child{border-top:0}.zk-pf b{display:block;font:700 10px Montserrat,Arial;letter-spacing:.08em;text-transform:uppercase;color:#777}
+.lab-s{font:700 10px Montserrat,Arial;letter-spacing:.14em;text-transform:uppercase;color:#8a6414;margin-bottom:4px}
+@media (max-width:640px){.zk-row>span{width:86px}.zk-strip b{font-size:16px}}
 </style></head><body><div id="password-screen" class="screen">
   <canvas id="bg-canvas"></canvas>
   <div class="pw-card" id="pw-card">
@@ -557,6 +574,7 @@ const CONFIG = {
     pubId:'2PACX-1vQBuoQ1_13u61ek5sDK5mZkQWK96R_2-SYa9e2TK1hmmKZgSAo9n19ThBBSpj3f4wnUL6NpQAVabFxG', sheetId: '16DSjljJtDODlt7iKiqi6YmRT2CXGYUBCYylVgw3gYpE',               // Master Google Sheet ID (published to the web)
     gids: { claritySegments:'1408005964', adInfo:'', accountHealth:'', extraTabs:['1951437740','609826567'], clients:'1535568254', campaigns:'', ads:'1434623539', pages:'', hours:'781398450', clarityOverview:'424093640', metaAds:'1546102081', opportunities:'1236574858', payments:'', expenses:'', breakdowns:'1873546055', health:'', ops:'', clarity:'', meta:'' },
     tbc: { pubId:'2PACX-1vRhHcoycwmNFAWnDvj7Kgmb38koNS5vrkGopxusoSQsu09QmmeDoy8qK5maSDhaYiFVdVKvd76JdC3M', gids:{ adInfo:'896444801', accountHealth:'658259859', metaCampaigns:'1152112009', hours:'1592400805', ads:'678185931', breakdowns:'734316722' } },
+    zkcHours: { pubId:'2PACX-1vSHffVSbweKFUCCnwm0GErXgnrU_JklQxhFTIhBv5Pn0ILA2sDgmZQK0ABH5KKrxnPQfW-yyuweifVJ', gid:'542098509' },   // ZKC Hours Log sheet: ZKC, Phoenix and Delray hours (C2C and TBC hours come from their own change logs)
     stripe: { pubId:'2PACX-1vRzA9tHi923BO-eZ-YpP-HICfCJQw3hQbP0w1-JYZF1UTI8VEeHPWv2m7S6ilSpAFalMKEp0DXRKe1A', gid:'720805505' },
     phx: { pubId:'2PACX-1vRXj6IQRvnBgaCbayzOsQtaMu1f0aDFF33fUUpTT5-FITrNpqJ_JVxW93g70wV0rTOddBXl5T4D7XlW', gids:{ claritySegments:'737160728', adInfo:'1977152032', accountHealth:'1284507314', metaAds:'448115584', opportunities:'500336214', clarityOverview:'1990014827', ads:'332683209', breakdowns:'2115170788' } },   // The Boutique COO has its own Google Sheet (own publish key)
     syncTimes: ['7:00 AM','9:45 AM','12:30 PM','3:00 PM','6:00 PM','8:15 PM','10:30 PM','12:00 AM'],   // ad-level and breakdown pulls, eight times a day (America/New_York)
@@ -572,8 +590,24 @@ const CONFIG = {
     hourlyFloor: 45,           // break-even rate, never go under
     hourlyBase: 75,            // standard billing rate
     minClientPrice: 1500,      // lowest price for any new client
-    tiers: [1000, 2000, 5000, 10000, 15000]   // tiered client ladder
+    tiers: [1000, 2000, 5000, 10000, 15000],   // tiered client ladder
+    annualRevenue: 105000,     // ZKC goal: money collected in a calendar year
+    clientsPerYear: 5,         // ZKC goal: new clients signed in a calendar year
+    weeklyHours: 40,           // ZKC goal: hours of work in a week
+    postsPerMonth: 4           // ZKC goal: social posts in a month
   },
+  /* Hours for ZKC itself and every client are logged in the Hours tab (client column: zkc, phx, delray...). The real hourly rate counts from this day. */
+  fullTrackingSince: '2026-12-30',
+  /* How and when each hourly client pays. TBC pays through Gusto, two pay periods a month (1st to 15th, 16th to end), about 60 days after each period ends. */
+  payTerms: { tbc: { type:'semi', netDays:60, via:'Gusto' } },
+  /* Systems ZKC has built. Add a line here when a new one goes live. */
+  zkcSystems: [
+    { name:'Command Center Dashboard', status:'Live', what:'One place for every client score, hours, billing and business health.' },
+    { name:'Client Reporting Dashboards', status:'Live', what:'A live dashboard for each client, built from one template.' },
+    { name:'Weekly And Monthly Reports', status:'Live', what:'Standard performance reports sent to every client.' },
+    { name:'90-Day Client Playbook', status:'Live', what:'A checklist that guides each client through the first 90 days.' },
+    { name:'Client Onboarding Pipeline', status:'Building', what:'A 13-step process from first contact to launch and referral.' }
+  ],
 
   /* Starter benchmarks. Order of trust: client goal, then client's own
      baseline, then these. Edit freely. Source: WordStream / LocaliQ 2026
@@ -651,7 +685,7 @@ const SAMPLE_CLIENTS = [
     since: '2026-10-07', agreementStart: '2026-10-07', termMonths: null, termText: '90 Days, Then Month To Month', endText: 'Review Jan 5, Renews Jan 7, 2027', reviewDate: '2027-01-05',
     billing: { model: 'retainer', fee: 2000, includedHours: 0, blockHours: 0, blockPrice: 0, cap: 0, hourlyRate: 0 },
     billingDay: 7, learningUntil: '2027-01-04', stageOnly: true, adRenames: { 'Static | V3 | Coaches (Before Dec 9 Go-Live)': 'Static | V2 | Coaches (Before Dec 9)' }, ageNote: 'The minimum age moved to 35 on Dec 18, 2026. Age data before that date includes people under 35, so read it with that in mind.',
-    services: ['Meta Ads (With Landing Page)', 'AI Automation (Spring Kickoff Instant Follow-Up)', 'Reporting Dashboard (KPIs)', 'Weekly + Monthly Reports'],
+    services: ['Meta Ads (2 Campaigns: Spring Sports Kickoff + EDGE, EDGE Is 30 Days Only)', '2 Landing Pages', 'AI Automation (Spring Kickoff Instant Follow-Up)', 'Reporting Dashboard (KPIs)', 'Weekly + Monthly Reports'],
     accounts: [{ platform: 'Meta', name: 'Phoenix Ad Account' }],
     goals: { cpl: 45, leadsPerWeek: 6, qualifiedPct: 40, pageCvr: 6, budgetDay: 42 }, budgetSchedule: [{ from:'2026-10-07', perDay:28 }, { from:'2026-12-21', perDay:42 }],
     customerValue: null, tracks: ['clarity','customers','revenue'], saleOne: 'Customer', saleMany: 'Customers', stageTracked: 2, softwareMonthly: null, directCostPct: null, overheadMonthly: null,
@@ -857,7 +891,7 @@ async function fetchTab(gid, pubIdOverride){
 /* The budget that is really running in Meta. It wins over the Clients tab, which still held the old $70. */
 const BUDGET_FIX = { c2c:{ budgetDay:42, schedule:[{ from:'2026-09-07', perDay:28 }, { from:'2026-12-18', perDay:42 }] }, phx:{ budgetDay:42, schedule:[{ from:'2026-10-07', perDay:28 }, { from:'2026-12-21', perDay:42 }] } };
 const applyBudgetFix = c => { const f = BUDGET_FIX[c.id]; if(f){ c.goals = Object.assign({}, c.goals, { budgetDay:f.budgetDay }); c.budgetSchedule = f.schedule; } if(c.id==='c2c'){ c.specialAdCategory = true; c.phase = 'Trust'; if(Array.isArray(c.services) && !c.services.some(x=>/sales consulting/i.test(x))) c.services = c.services.concat(['Sales Consulting']); if(c.offer && c.offer.elements && c.offer.elements.purchase) c.offer.elements.purchase = { status:'yes', note:'A call plus a $1 SmartCredit step before enrolling. The $1 shows how serious they are and helps them qualify further.' }; } if(c.id==='c2c') c.overheadMonthly = 259; /* 5% paid-media share of Jay's $5,185 overhead, as in the September P&L. The Clients tab holds the full amount. */ return c; };
-const AGREEMENT_FIX = { c2c:{ since:'2026-08-17', agreementStart:'2026-12-07', termMonths:6, termEnd:'2027-06-07', renewals:1, originalTerm:'Aug 17 To Nov 17, 2026' }, phx:{ since:'2026-10-07', agreementStart:'2026-10-07', termMonths:null, termText:'90 Days, Then Month To Month', endText:'Continues Month To Month After Jan 5, 2027', reviewDate:'2027-01-05', renewals:0 }, tbc:{ since:'2026-12-03', agreementStart:'2026-12-03', renewals:0 } };
+const AGREEMENT_FIX = { c2c:{ since:'2026-08-17', agreementStart:'2026-12-07', termMonths:6, termEnd:'2027-06-07', renewals:1, originalTerm:'Aug 17 To Nov 17, 2026' }, phx:{ services:['Meta Ads (2 Campaigns: Spring Sports Kickoff + EDGE, EDGE Is 30 Days Only)','2 Landing Pages','AI Automation (Spring Kickoff Instant Follow-Up)','Reporting Dashboard (KPIs)','Weekly + Monthly Reports'], since:'2026-10-07', agreementStart:'2026-10-07', termMonths:null, termText:'90 Days, Then Month To Month', endText:'Continues Month To Month After Jan 5, 2027', reviewDate:'2027-01-05', renewals:0 }, tbc:{ since:'2026-12-03', agreementStart:'2026-12-03', renewals:0 } };
 function clientFromRow(r){
   return {
     id: r.id || r.client_id, name: r.name, legal: r.legal_name || '', type: r.type || 'ZKC Client', status: r.status || 'Active',
@@ -964,6 +998,8 @@ async function loadLive(){
   /* The Boutique COO (own sheet). A failure here never breaks the other clients. */
   let tbcCamps = [], tbcHours = [], tbcAds = [], tbcBd = [];
   const T = CONFIG.data.tbc || {};
+  let zkcHrs = [];
+  { const Z = CONFIG.data.zkcHours; if(Z && Z.pubId && Z.gid){ try { zkcHrs = (await fetchTab(Z.gid, Z.pubId)).filter(r=>r.date && num(r.hours)>0 && !/^(c2c|tbc)$/i.test(String(r.client||'').trim())); } catch(e){ console.warn('ZKC hours log could not be read:', e.message); } } }
   if(T.pubId && T.gids && T.gids.metaCampaigns){
     try {
       const tr = await fetchTab(T.gids.metaCampaigns, T.pubId);
@@ -1008,7 +1044,8 @@ async function loadLive(){
       const matchClient = n => { n = String(n||'').toLowerCase();
         if(/visionary|jonathan batts|credit 2 capital/.test(n)) return 'c2c';
         if(/tyler strong|phoenix/.test(n)) return 'phx';
-        if(/boutique coo/.test(n)) return 'tbc';
+        if(/boutique coo|\btbc\b|lemoine|monkee/.test(n)) return 'tbc';
+        if(/delray|hg doctors|fl dental/.test(n)) return 'delray';
         return 'other'; };
       const isoD = v => { v=String(v||'').trim(); if(/^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0,10); const m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m? m[3]+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0') : ''; };
       stripePays = (await fetchTab(S.gid, S.pubId)).filter(r=>isoD(r.date) && r.net!==undefined && r.net!=='').map(r=>({
@@ -1033,7 +1070,7 @@ async function loadLive(){
     ads: tbcAds.concat(phxAds).concat(adT.map(r=>({ date:r.date, client:r.client, campaign:r.campaign, ad:r.ad, cstatus:r.campaign_status||'', spend:num(r.spend), impressions:num(r.impressions), clicks:num(r.clicks), linkClicks:num(r.link_clicks), leads:num(r.leads), adSet:r.ad_set||'', frequency:num(r.frequency), type:r.ad_type||'', video3s:num(r.video_3s), thruplays:num(r.thruplays), qualityRank:r.quality_ranking||'', engagementRank:r.engagement_rate_ranking||'', conversionRank:r.conversion_rate_ranking||'' }))),
     /* No page tab yet, so the page rows come from Meta: people who loaded the page (landing page views) and the leads those campaigns produced. One row per page per day. */
     pages: pg.map(r=>({ date:r.date, client:r.client, page:r.page, visits:num(r.visits), conversions:num(r.conversions) })).concat(pg.length ? [] : rawCamps.concat(phxCamps).filter(r=>r.landingPageViews>0 || r.linkClicks>0).map(r=>({ date:r.date, client:r.client, page:(r.client==='phx' ? 'Spring Kickoff Page' : (/faith/i.test(r.campaign) ? 'Faith-Based Page' : 'Business Page')), visits:(r.landingPageViews||r.linkClicks), conversions:r.leads }))),
-    hours: hr.concat(tbcHours).map(r=>({ date:normDate(r.date), client:String(r.client||'').trim().toLowerCase(), area:r.area||'', account:r.account||r.tab||r.sheet||r.brand||'', hours:num(r.hours), note:r.change||r.note||'' })),
+    hours: hr.concat(tbcHours, zkcHrs).map(r=>({ date:normDate(r.date), client:String(r.client||'').trim().toLowerCase(), area:r.area||'', account:r.account||r.tab||r.sheet||r.brand||'', hours:num(r.hours), note:r.change||r.note||'' })),
     payments: stripePays.concat(py.map(r=>({ date:r.date, client:r.client, amount:num(r.amount), type:r.type||'Retainer', status:r.status||'Paid', invoice:r.invoice||'', expected:r.expected_date||'' }))),
     expenses: ex.map(r=>({ date:r.date, category:r.category||'Other', amount:num(r.amount), note:r.note||'' })),
     breakdowns: tbcBd.concat(phxBd).concat(bdT.map(r=>({ date:r.date, client:r.client, account:r.account||'', dimension:r.dimension, value:(r.value==='Unknown Unknown'?'Unknown':r.value), spend:num(r.spend), impressions:num(r.impressions), clicks:num(r.clicks), linkClicks:num(r.link_clicks), leads:num(r.leads) }))),
@@ -1176,7 +1213,7 @@ function rowsFor(table, cid, b){
   if(ACCTX){
     if(table==='campaigns') r = r.filter(x=>x.account===ACCTX);
     else if(table==='breakdowns' || table==='health') r = r.filter(x=>x.account===ACCTX);
-    else if(table==='hours'){ const nz=t=>String(t||'').toLowerCase().replace(/[^a-z]/g,''); const cl0 = clientById(cid), multi = cl0 && (cl0.accounts||[]).length>1, key = a => nz(String(a).split(/[ ·']/)[0]);
+    else if(table==='hours'){ const nz=t=>String(t||'').toLowerCase().replace(/[^a-z]/g,''); const cl0 = clientById(cid), anyTagged = DATA.hours.some(x=>x.client===cid && x.account), multi = cl0 && (cl0.accounts||[]).length>1 && anyTagged, key = a => nz(String(a).split(/[ ·']/)[0]);   /* until the sheet says which account each row is for, every row counts for the whole client */
       r = r.filter(x=>{ if(x.account) return nz(ACCTX).startsWith(nz(x.account)) || nz(x.account).startsWith(nz(ACCTX)); if(!multi) return true;
         const txt = nz((x.note||'')+' '+(x.area||'')), mine = txt.includes(key(ACCTX)), other = (cl0.accounts||[]).some(a=>a.name!==ACCTX && txt.includes(key(a.name)));
         return mine || (!other && false); }); }
@@ -2022,7 +2059,7 @@ function tierBadge(res, big){
   const t = res.tier;
   return '<span class="tier" '+tipAttr(tierTipHTML(res))+'><span class="tier-dot '+t.cls+(big?' lg':'')+'"></span><span><span class="tier-name">'+esc(t.label)+'</span>'+(res.score!=null?'<br><span class="tier-score">Score '+res.score+' of 100</span>':'<br><span class="tier-score">'+esc(res.reason||'')+'</span>')+'</span></span>';
 }
-const BRAND_COLORS = { c2c:'#244FC4', phx:'#F26A21', tbc:'#A89F78', zkc:'#D4A63C' };
+const BRAND_COLORS = { c2c:'#244FC4', phx:'#F26A21', tbc:'#A89F78', zkc:'#D4A63C', delray:'#2E9E6B' };
 const brandColor = c => (c && (c.brandColor || BRAND_COLORS[c.id])) || '#D4A63C';
 function tierDot(res){ return '<span class="tier-dot '+res.tier.cls+'" style="display:inline-block"></span>'; }
 
@@ -2231,6 +2268,222 @@ function excellentPanel(s, compact){
   if(gap>0) h += '<div class="small muted" style="margin-top:8px">Fastest Path: '+(acc>=gap?'Fix '+esc(need.join(' + '))+' to close the gap.':'Even a perfect score on every factor listed would leave '+Math.round(gap-acc)+' points, so more data or tracking is needed.')+'</div>';
   return h+'</div>';
 }
+
+/* ==================================================================
+   PAY SCHEDULE (hourly clients with set pay terms, such as TBC through Gusto)
+================================================================== */
+function payInfo(c, b){
+  const T = (CONFIG.payTerms||{})[c.id];
+  if(!T || !(c.billing && c.billing.model==='hourly' && c.billing.hourlyRate)) return null;
+  const rate = c.billing.hourlyRate, all = rangeBounds('all'), map = {};
+  rowsFor('hours',c.id,all).forEach(r=>{
+    const d = parseISO(r.date), y = d.getFullYear(), m = d.getMonth(), first = d.getDate()<=15;
+    const st = new Date(y,m,first?1:16), en = new Date(y,m,first?15:new Date(y,m+1,0).getDate()), k = iso(st);
+    const p = map[k] || (map[k] = { key:k, start:st, end:en, due:addDays(en,T.netDays||0), hours:0, amount:0, paid:0 });
+    p.hours += r.hours; p.amount += r.hours*rate;
+  });
+  const periods = Object.values(map).sort((x,y)=>x.key.localeCompare(y.key));
+  const collected = sum(DATA.payments.filter(p=>p.client===c.id && p.status==='Paid' && p.date<=iso(TODAY)),p=>p.amount);
+  let left = collected;
+  periods.forEach(p=>{ const a = Math.min(left,p.amount); p.paid = a; left -= a; p.status = p.amount>0 && p.paid>=p.amount-0.5 ? 'Paid' : p.paid>0 ? 'Partially Paid' : (p.due<TODAY ? 'Overdue' : 'Unpaid'); });
+  const end = b.end, inR = periods.filter(p=>p.start<=end && p.end>=b.start);
+  const unpaidAll = periods.filter(p=>p.status!=='Paid'), unpaidR = inR.filter(p=>p.status!=='Paid');
+  const owedAll = sum(periods,p=>p.amount);
+  const st = !inR.length ? null : unpaidR.some(p=>p.status==='Overdue') ? 'Overdue' : unpaidR.some(p=>p.status==='Partially Paid') ? 'Partially Paid' : unpaidR.length ? 'Unpaid' : 'Paid';
+  return { T, periods, inR, owedR:sum(inR,p=>p.amount), hoursR:sum(inR,p=>p.hours), owedAll, collected, outstanding:Math.max(0,owedAll-collected), nextDue: unpaidAll[0]?unpaidAll[0].due:null,
+    rangeDue: unpaidR[0] ? unpaidR[0].due : (inR.length ? inR[inR.length-1].due : null), status:st, rate };
+}
+const payCls = st => st==='Paid'?'good':st==='Overdue'?'poor':st==='Partially Paid'?'avg':'info';
+function payCardLines(c, b){
+  const P = payInfo(c,b); if(!P) return '';
+  const terms = '<span class="muted">('+esc(P.T.via||'Direct')+', pay periods 1st–15th and 16th–end, due '+(P.T.netDays||0)+' days after each period)</span>';
+  if(RANGE==='all'){
+    return '<div class="meta"><b>Pay Owed (All Time):</b> '+fmt.usd(P.owedAll)+'</div>'
+      + '<div class="meta"><b>Pay Collected:</b> '+fmt.usd(P.collected)+(P.collected===0?' <span class="muted">(None Logged In The Payments Sheet)</span>':'')+'</div>'
+      + '<div class="meta"><b>Pay Owed By:</b> '+(P.nextDue?fmt.date(iso(P.nextDue)):'Nothing Outstanding')+(P.outstanding>0?' · '+fmt.usd(P.outstanding)+' outstanding':'')+' '+terms+'</div>';
+  }
+  if(!P.inR.length) return '<div class="meta"><b>Pay Owed:</b> '+fmt.usd(0)+' <span class="muted">(No hours in this range)</span></div>';
+  return '<div class="meta"><b>Pay Owed:</b> '+fmt.usd(P.owedR)+' <span class="muted">('+fmt.dec(P.hoursR,2)+' hrs × '+fmt.usd(P.rate)+')</span></div>'
+    + '<div class="meta"><b>Pay Owed By:</b> '+(P.rangeDue?fmt.date(iso(P.rangeDue)):'—')+' <span class="flag '+payCls(P.status)+'">'+P.status+'</span> '+terms+'</div>';
+}
+function paySchedHtml(c, b){
+  const P = payInfo(c,b); if(!P) return '';
+  let h = '<div class="sec" id="cd-paysched">Pay Schedule <span class="hint">'+esc(P.T.via||'')+' · two pay periods a month · due '+(P.T.netDays||0)+' days after each period</span></div>';
+  h += '<div class="grid g3" style="margin-bottom:14px">'
+    + kpi('Pay Owed (All Time)', fmt.usd(P.owedAll), fmt.dec(sum(P.periods,p=>p.hours),2)+' hrs × '+fmt.usd(P.rate)+'/hr', { cls:'gold' })
+    + kpi('Pay Collected', fmt.usd(P.collected), P.collected===0?'None logged in the Payments sheet yet':'Logged payments', { cls:P.collected>0?'good':'' })
+    + kpi('Outstanding', fmt.usd(P.outstanding), P.nextDue?'Next due '+fmt.date(iso(P.nextDue)):'All paid', { cls:P.outstanding>0?'avg':'good' })
+    + '</div>';
+  const rows = P.inR.slice().reverse();
+  h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Pay Period</th><th class="num">Hours</th><th class="num">Amount</th><th>Owed By</th><th>Status</th></tr></thead><tbody>'
+    + (rows.length ? rows.map(p=>'<tr><td data-l="Pay Period">'+fmt.short(iso(p.start))+' – '+fmt.short(iso(p.end))+'</td><td class="num" data-l="Hours">'+fmt.dec(p.hours,2)+'</td><td class="num" data-l="Amount">'+fmt.usd(p.amount)+'</td><td data-l="Owed By">'+fmt.date(iso(p.due))+'</td><td data-l="Status"><span class="flag '+payCls(p.status)+'">'+p.status+'</span></td></tr>').join('') : '<tr><td colspan="5" class="empty-state">No pay periods in this range.</td></tr>')
+    + '</tbody></table></div>';
+  return h;
+}
+
+/* ==================================================================
+   ZKC (INTERNAL): business stats, snapshot card and dashboard
+================================================================== */
+const PHASE_HAPPY = { confidence:0, trust:1, readiness:2, curiosity:3, uncertainty:4, 'doubt/hope':5, doubt:5 };
+function zkcStats(){
+  const T = CONFIG.targets, b = rangeBounds(), z = bizStats();
+  const ranked = snapEntries(z.adClients.filter(c=>c.type!=='Internal'));
+  let H = null; try { H = bizHealth(z, ranked, b); } catch(e){ H = null; }
+  const hours = sum(rowsFor('hours',null,b),r=>r.hours);
+  const weeks = b.days ? b.days/7 : null;
+  const sc = ranked.map(x=>x.s.score).filter(x=>x!=null);
+  const yr = String(TODAY.getFullYear());
+  const paid = DATA.payments.filter(p=>p.status==='Paid' && p.date<=iso(TODAY));
+  const ytd = sum(paid.filter(p=>p.date.slice(0,4)===yr),p=>p.amount), monthColl = sum(paid.filter(p=>monthKey(p.date)===monthKey(TODAY)),p=>p.amount);
+  const newClients = z.real.filter(c=>c.since && String(c.since).slice(0,4)===yr).sort((x,y)=>String(y.since).localeCompare(String(x.since)));
+  let rate = null, rateNote = '';
+  const fts = CONFIG.fullTrackingSince;
+  if(fts){ const s0 = parseISO(fts), e0 = addDays(TODAY,-1);
+    if(s0 <= e0){ const keep = CUSTOM; try { CUSTOM = { start:s0, end:e0 }; const z2 = bizStats('custom'); const hh = sum(rowsFor('hours',null,{ start:s0, end:e0 }),r=>r.hours); if(hh>0 && z2.totalEarned>0) rate = z2.totalEarned/hh; } finally { CUSTOM = keep; } rateNote = 'All hours tracked since '+fmt.short(fts); }
+    else rateNote = 'Needs one full day of hours (starts '+fmt.short(fts)+')'; }
+  else if(z.effRate!=null){ rate = z.effRate; rateNote = 'Partial: not every client tracked'; }
+  const tierKey = sc0 => sc0==null?null:sc0>=85?'excellent':sc0>=70?'good':sc0>=50?'average':'poor';
+  return { z, b, ranked, H, health: H?H.score:null, healthTier: H?tierKey(H.score):null, hours, weeks, hoursGoal: weeks?T.weeklyHours*weeks:null, revenue:z.revenue,
+    rate, rateNote, active:z.real.length, accounts:z.accounts, avgScore: sc.length?Math.round(sum(sc,x=>x)/sc.length):null, scored:sc.length,
+    monthColl, monthPct: monthColl/T.monthlyExpenses*100, ytd, ytdPct: ytd/T.annualRevenue*100, newClients, yr };
+}
+function zkcBadge(S){
+  const k = S.healthTier, t = k && TIERS[k];
+  return '<span class="tier"><span class="tier-dot '+(t?t.cls:'')+' lg"></span><span><span class="tier-name">'+(t?esc(t.label):'Not Enough Data')+'</span><br><span class="tier-score">'+(S.health!=null?'Health '+S.health+' of 100':'Business Health')+'</span></span></span>';
+}
+function zkcCardHtml(){
+  const S = zkcStats(), T = CONFIG.targets, c = clientById('zkc');
+  const cell = (l,v,cls,sub,wide) => '<div'+(wide?' style="grid-column:1/-1"':'')+'><div class="l">'+l+'</div><div class="v '+(cls||'')+'">'+v+(sub?' <span class="small muted">'+sub+'</span>':'')+'</div></div>';
+  const rc = S.rate==null?'':S.rate>=T.hourlyBase?'good':S.rate>=T.hourlyFloor?'avg':'poor';
+  const gap = S.H ? S.H.cats.filter(x=>x.v!=null).sort((x,y)=>x.v-y.v)[0] : null;
+  const o = cell('Business Health', S.health!=null?S.health+'<span class="small muted"> / 100</span>':'—', S.healthTier==='excellent'||S.healthTier==='good'?'good':S.healthTier==='poor'?'poor':'')
+    + cell('Revenue Generated', fmt.usd(S.revenue), '', '')
+    + cell('Real Hourly Rate', S.rate!=null?fmt.usd(S.rate,0)+'/hr':'—', rc, 'Goal '+fmt.usd(T.hourlyBase))
+    + cell('Hours Logged', fmt.dec(S.hours,1), '', S.hoursGoal?'Goal '+fmt.dec(S.hoursGoal,0):'Goal '+T.weeklyHours+' A Week')
+    + cell('Active Clients', fmt.int(S.active), '', S.accounts+' Ad Accounts')
+    + cell('Average Client Score', S.avgScore!=null?S.avgScore+'<span class="small muted"> / 100</span>':'—', S.avgScore==null?'':S.avgScore>=70?'good':S.avgScore>=50?'avg':'poor')
+    + cell('Expenses Covered', S.monthPct>=100?'Covered':fmt.pct(S.monthPct,0), S.monthPct>=100?'good':'avg', fmt.usd(S.monthColl)+' Of '+fmt.usd(T.monthlyExpenses))
+    + cell('Annual Goal Progress', fmt.pct(S.ytdPct,0), '', fmt.usd(S.ytd)+' Of '+fmt.usd(T.annualRevenue))
+    + cell('New Clients This Year', S.newClients.length+' Of '+T.clientsPerYear, S.newClients.length>=T.clientsPerYear?'good':'', '', true);
+  const issue = gap ? '<b>Biggest Gap:</b> '+esc(gap.k)+' ('+Math.round(gap.v)+' / 100). Lowest of the five business health areas.' : 'Not enough data to score the business yet.';
+  return '<div class="ccard zkc-card"><div class="top"><div><div class="nm">Zeke Kemp Consulting</div><div class="meta">Internal · Our Own Business · '+fmt.usd(T.annualRevenue)+' Annual Goal</div></div>'+zkcBadge(S)+'</div>'
+    + '<div class="meta"><b>Growth Phase:</b> '+esc((c&&c.phase)||'Building')+'</div><div class="meta"><b>What We Track:</b> Revenue, Hours, Clients, Content, Systems</div>'
+    + '<div class="mini">'+o+'</div><div class="issue">'+issue+'</div>'
+    + '<button class="open" data-open="zkc">Open ZKC Dashboard</button></div>';
+}
+
+function renderZkcDetail(c){
+  const S = zkcStats(), z = S.z, b = S.b, T = CONFIG.targets;
+  const ST = { good:'On Target', avg:'Behind', poor:'Off Track', info:'Not Tracked' };
+  const flag = k => '<span class="flag '+k+'">'+ST[k]+'</span>';
+  const pace = r => r==null?'info':r>=0.95?'good':r>=0.6?'avg':'poor';
+  const tcol = { excellent:'#C9962B', good:'#2E9E6B', average:'#E08A2E', poor:'#D6453D' };
+  const dow = Math.max(1, Math.round((TODAY - new Date(TODAY.getFullYear(),0,1))/864e5)+1), yearFrac = dow/365;
+  const dim = new Date(TODAY.getFullYear(),TODAY.getMonth()+1,0).getDate(), monthFrac = TODAY.getDate()/dim;
+  const sec = (id,title,hint) => '<div class="sec" id="'+id+'" style="margin-top:26px">'+title+(hint?' <span class="hint">'+hint+'</span>':'')+'</div>';
+  const strip = items => '<div class="zk-strip">'+items.map(x=>'<div><b'+(x[2]?' style="color:'+x[2]+'"':'')+'>'+x[1]+'</b><span>'+x[0]+'</span>'+(x[3]?'<em>'+x[3]+'</em>':'')+'</div>').join('')+'</div>';
+  const bar = (label, val, max, txt, note) => '<div class="zk-row"><span>'+esc(label)+'</span><div class="zk-bar" style="width:'+Math.max(26,Math.round(val/Math.max(max,0.0001)*100))+'%">'+txt+'</div>'+(note?'<em>'+note+'</em>':'')+'</div>';
+  let h = '<div class="zk-page">';
+  h += '<div class="subnav">'+['Executive Summary','Client Portfolio','Time And Capacity','Business Development','Brand And Audience','Systems And Operations','Financials And Goals','Company Profile'].map((x,i)=>'<a data-jump="zk-'+(i+1)+'">'+(i+1)+'. '+x+'</a>').join('')+'</div>';
+
+  /* 1. Executive Summary */
+  const tn = S.healthTier ? TIERS[S.healthTier].label : 'Not Enough Data';
+  h += '<div class="zk-hd" id="zk-1"><div><small>1 · Executive Summary</small><b>'+esc(tn)+' · Business Health</b></div><div class="n" style="'+(S.healthTier?'':'font-size:30px')+'">'+(S.health!=null?S.health:'—')+'</div></div>'
+    + strip([['Revenue Generated',fmt.usd(S.revenue)],['Hours Logged',fmt.dec(S.hours,1)],['Real Hourly Rate',S.rate!=null?fmt.usd(S.rate,0):'—',null,'Goal '+fmt.usd(T.hourlyBase)],['Active Clients',fmt.int(S.active),null,S.accounts+' accounts']]);
+  h += sec('zk-1b','What Needs Attention','Most urgent first');
+  let al = []; try { al = buildAlerts().filter(a=>a.client!=='zkc').slice(0,5); } catch(e){}
+  h += '<div class="zk-c"><ul class="todo">'+(al.length?al.map(a=>'<li><span class="sev '+a.sev+'" style="display:inline-block"></span><b>'+esc(a.name+': '+a.title)+'.</b> '+esc(a.detail||'')+' <span class="muted">'+esc(a.action||'')+'</span></li>').join(''):'<li><span class="sev good" style="display:inline-block"></span><b>Nothing urgent right now.</b></li>')+'</ul></div>';
+  h += sec('zk-1c','Goals At A Glance',esc(b.label));
+  h += strip([['Average Client Score',S.avgScore!=null?String(S.avgScore):'—',S.avgScore==null?null:S.avgScore>=70?'#1d9a5a':S.avgScore>=50?'#E08A2E':'#d23f2b',S.scored+' scored'],['Expenses Covered',S.monthPct>=100?'Yes':fmt.pct(S.monthPct,0),S.monthPct>=100?'#1d9a5a':null,fmt.usd(S.monthColl)+' of '+fmt.usd(T.monthlyExpenses)],['Annual Goal',fmt.pct(S.ytdPct,0),null,fmt.usd(S.ytd)+' of '+fmt.usd(T.annualRevenue)],['New Clients',S.newClients.length+' of '+T.clientsPerYear,null,'This year']]);
+
+  /* 2. Client Portfolio */
+  const rk = rankClients(z.real);
+  h += sec('zk-2','2 · Client Portfolio','Best performing first');
+  h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Client</th><th>Performance</th><th>Confidence Phase</th><th class="num">Earned</th></tr></thead><tbody>'
+    + rk.map(x=>'<tr><td data-l="Client"><b>'+esc(x.c.name)+'</b></td><td data-l="Performance">'+(x.s.score!=null?'<span class="tier-dot '+x.s.tier.cls+'" style="display:inline-block;margin-right:6px"></span>'+esc(x.s.tier.label)+' · '+x.s.score:'<span class="muted">Not Scored</span>')+'</td><td data-l="Confidence Phase">'+esc(x.c.phase||'—')+'</td><td class="num" data-l="Earned">'+fmt.usd((z.per[x.c.id]||{}).earned||0)+'</td></tr>').join('')
+    + (rk.length?'':'<tr><td colspan="4" class="empty-state">No clients yet.</td></tr>')+'</tbody></table></div>';
+  const scored = rk.filter(x=>x.s.score!=null), withPh = rk.filter(x=>x.c.phase && PHASE_HAPPY[String(x.c.phase).toLowerCase()]!=null);
+  const happy = withPh.slice().sort((x,y)=>PHASE_HAPPY[String(x.c.phase).toLowerCase()]-PHASE_HAPPY[String(y.c.phase).toLowerCase()]||((y.s.score||0)-(x.s.score||0)));
+  const hl = (l,v,sub) => '<div class="kpi"><div class="kpi-label">'+l+'</div><div class="kpi-value" style="font-size:18px;line-height:1.25">'+v+'</div><div class="kpi-sub">'+sub+'</div></div>';
+  h += sec('zk-2b','Client Highlights',esc(b.label));
+  h += '<div class="grid g3">'
+    + hl('Best Performing Client', scored[0]?esc(scored[0].c.name):'—', scored[0]?'Score '+scored[0].s.score+' · '+esc(scored[0].s.tier.label):'No scores yet')
+    + hl('Biggest Client', z.best?esc(z.best.client.name):'—', z.best?fmt.usd(z.best.earned)+' earned · '+Math.round(z.best.share)+'% of total':'')
+    + hl('Happiest Client', happy[0]?esc(happy[0].c.name):'—', happy[0]?'Confidence phase: '+esc(happy[0].c.phase):'No phase set')
+    + hl('Least Happy Client', happy.length>1?esc(happy[happy.length-1].c.name):'—', happy.length>1?'Confidence phase: '+esc(happy[happy.length-1].c.phase):'Needs two clients with a phase')
+    + hl('Last Client Signed', z.lastSigned?esc(z.lastSigned.name):'—', z.lastSigned?'Signed '+fmt.date(z.lastSigned.since):'')
+    + hl('New Clients This Year', S.newClients.length+' Of '+T.clientsPerYear, S.newClients.length?S.newClients.map(x=>esc(x.name)).join(', '):'None yet')
+    + '</div>';
+  const camps = []; z.adClients.filter(x=>x.type!=='Internal').forEach(x=>{ const tot = aggCamp(rowsFor('campaigns',x.id,b)); const tgt = (x.goals&&x.goals.cpl) || tot.cpl; try { campaignList(x.id,b).forEach(k=>{ if(k.leads>=3 && k.cpl && tgt) camps.push({ n:k.name, client:x.name, cpl:k.cpl, leads:k.leads, idx:k.cpl/tgt*100 }); }); } catch(e){} });
+  camps.sort((p,q)=>p.idx-q.idx);
+  h += sec('zk-2c','Best Performing Campaigns','Lowest cost per lead against each client\'s target');
+  h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Campaign</th><th>Client</th><th class="num">Cost Per Lead</th><th class="num">Leads</th></tr></thead><tbody>'
+    + (camps.length?camps.slice(0,5).map(k=>'<tr><td data-l="Campaign"><b>'+esc(k.n)+'</b></td><td data-l="Client">'+esc(k.client)+'</td><td class="num" data-l="Cost Per Lead">'+fmt.usd2(k.cpl)+'</td><td class="num" data-l="Leads">'+fmt.int(k.leads)+'</td></tr>').join(''):'<tr><td colspan="4" class="empty-state">Not enough campaign data in this range.</td></tr>')+'</tbody></table></div>';
+
+  /* 3. Time And Capacity */
+  const hr = rowsFor('hours',null,b), byCl = {}, byArea = {};
+  hr.forEach(r=>{ const k = r.client||'other'; byCl[k] = (byCl[k]||0)+r.hours; if(r.area){ const a = String(r.area).trim(); byArea[a] = (byArea[a]||0)+r.hours; } });
+  const nameOf = k => { const x = clientById(k); return x ? x.name : k.charAt(0).toUpperCase()+k.slice(1); };
+  const clRows = Object.entries(byCl).sort((p,q)=>q[1]-p[1]), arRows = Object.entries(byArea).sort((p,q)=>q[1]-p[1]).slice(0,8);
+  h += sec('zk-3','3 · Time And Capacity',esc(b.label));
+  h += strip([['Hours Logged',fmt.dec(S.hours,1),null,S.hoursGoal?'Goal '+fmt.dec(S.hoursGoal,0):'Goal '+T.weeklyHours+' a week'],['Real Hourly Rate',S.rate!=null?fmt.usd(S.rate,0):'—',S.rate==null?null:S.rate>=T.hourlyBase?'#1d9a5a':'#E08A2E','Goal '+fmt.usd(T.hourlyBase)],['Ad Spend Managed',fmt.usd(z.adSpendClients),null,z.activeCampaigns+' campaigns'],['Clients Served',String(clRows.length),null,'With hours logged']]);
+  if(S.rateNote) h += '<div class="small muted" style="margin:8px 4px 0">'+esc(S.rateNote)+'</div>';
+  h += sec('zk-3w','Week At A Glance','Sunday to Saturday · hover a bar for the breakdown');
+  h += '<div class="zk-c"><div style="position:relative;height:270px"><canvas id="ch-zk-week"></canvas></div></div>';
+  h += sec('zk-3b','Who Our Time Went To','Most hours first');
+  h += '<div class="zk-c">'+(clRows.length?clRows.map(x=>bar(nameOf(x[0]), x[1], clRows[0][1], fmt.dec(x[1],1)+' hrs', Math.round(x[1]/S.hours*100)+'%')).join(''):'<div class="empty-state">No hours logged in this range yet.</div>')+'</div>';
+  h += sec('zk-3c','What We Worked On','By area of work');
+  h += '<div class="zk-c">'+(arRows.length?arRows.map(x=>bar(x[0], x[1], arRows[0][1], fmt.dec(x[1],1)+' hrs', Math.round(x[1]/S.hours*100)+'%')).join(''):'<div class="empty-state">No work areas logged in this range yet.</div>')+'</div>';
+
+  /* 4. Business Development */
+  const own = aggCamp(rowsFor('campaigns','zkc',b));
+  h += sec('zk-4','4 · Business Development','Everything we do to win new clients');
+  h += strip([['New Clients This Year',S.newClients.length+' of '+T.clientsPerYear,S.newClients.length>=T.clientsPerYear?'#1d9a5a':null],['Last Client Signed',z.lastSigned?fmt.short(z.lastSigned.since):'—',null,z.lastSigned?z.lastSigned.name:''],['Our Ad Spend',fmt.usd(own.spend)],['Our Ad Leads',fmt.int(own.leads),null,own.leads&&own.spend?fmt.usd2(own.spend/own.leads)+' each':'']]);
+  h += '<div class="tbl-wrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>Client Signed This Year</th><th>Date</th><th>Plan</th></tr></thead><tbody>'
+    + (S.newClients.length?S.newClients.map(x=>'<tr><td data-l="Client"><b>'+esc(x.name)+'</b></td><td data-l="Date">'+fmt.date(x.since)+'</td><td data-l="Plan">'+(x.billing.model==='hourly'?fmt.usd(x.billing.hourlyRate)+'/hr':x.billing.fee?fmt.usd(x.billing.fee)+'/mo':'—')+'</td></tr>').join(''):'<tr><td colspan="3" class="empty-state">No clients signed yet this year.</td></tr>')+'</tbody></table></div>';
+  h += '<div class="small muted" style="margin:10px 4px 0">Our own ads, outreach and pipeline will fill in here once they are connected.'+(own.spend?'':' No ZKC ads are running yet.')+'</div>';
+
+  /* 5. Brand And Audience */
+  const pgs = (function(){ try { return pageList('zkc',b); } catch(e){ return []; } })();
+  const vis = sum(pgs,x=>x.visits), cv = sum(pgs,x=>x.conv);
+  const soc = (DATA.social||[]).filter(x=>x.date && inRange(x.date,b)), socOn = (DATA.social||[]).length>0;
+  const monthPosts = (DATA.social||[]).filter(x=>x.date && monthKey(x.date)===monthKey(TODAY)).length;
+  const NC = '<span class="muted">Not Connected</span>';
+  h += sec('zk-5','5 · Brand And Audience','Landing page and social media');
+  h += strip([['Landing Page Visits',vis?fmt.int(vis):'—',null,vis?fmt.int(cv)+' sign-ups':'No page data yet'],['Page Conversion',vis?fmt.pct(cv/vis*100,1):'—'],['Posts This Month',socOn?String(monthPosts):'—',null,'Goal '+T.postsPerMonth+' a month'],['Followers',socOn?'—':'—']]);
+  h += '<div class="tbl-wrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>Social Media</th><th class="num">Posts</th><th class="num">Likes</th><th class="num">Reshares</th><th class="num">Comments</th></tr></thead><tbody>'
+    + (socOn?'<tr><td data-l="Social Media"><b>All Platforms</b></td><td class="num" data-l="Posts">'+soc.length+'</td><td class="num" data-l="Likes">'+fmt.int(sum(soc,x=>num(x.likes)))+'</td><td class="num" data-l="Reshares">'+fmt.int(sum(soc,x=>num(x.shares)))+'</td><td class="num" data-l="Comments">'+fmt.int(sum(soc,x=>num(x.comments)))+'</td></tr>'
+      :'<tr><td data-l="Social Media"><b>All Platforms</b></td><td class="num" data-l="Posts">'+NC+'</td><td class="num" data-l="Likes">'+NC+'</td><td class="num" data-l="Reshares">'+NC+'</td><td class="num" data-l="Comments">'+NC+'</td></tr>')+'</tbody></table></div>';
+
+  /* 6. Systems And Operations */
+  const sys = CONFIG.zkcSystems||[];
+  h += sec('zk-6','6 · Systems And Operations',sys.filter(x=>x.status==='Live').length+' live');
+  h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>System</th><th>Status</th><th>What It Does</th></tr></thead><tbody>'
+    + sys.slice().sort((p,q)=>(p.status==='Live'?0:1)-(q.status==='Live'?0:1)).map(x=>'<tr><td data-l="System"><b>'+esc(x.name)+'</b></td><td data-l="Status"><span class="flag '+(x.status==='Live'?'good':'avg')+'">'+esc(x.status)+'</span></td><td class="small" data-l="What It Does">'+esc(x.what)+'</td></tr>').join('')+'</tbody></table></div>';
+
+  /* 7. Financials And Goals */
+  const wk = S.weeks && S.weeks>=1 ? S.hours/S.weeks : null;
+  const goals = [
+    { g:'Annual Revenue', t:fmt.usd(T.annualRevenue)+' Collected', n:fmt.usd(S.ytd), st:pace(S.ytd/(T.annualRevenue*yearFrac)) },
+    { g:'Cover Monthly Expenses', t:fmt.usd(T.monthlyExpenses)+' A Month', n:fmt.usd(S.monthColl), st:S.monthPct>=100?'good':pace(S.monthColl/(T.monthlyExpenses*monthFrac)) },
+    { g:'New Clients This Year', t:T.clientsPerYear+' Or More', n:String(S.newClients.length), st:pace(S.newClients.length/(T.clientsPerYear*yearFrac)) },
+    { g:'Real Hourly Rate', t:fmt.usd(T.hourlyBase)+' Median Across Clients', n:S.rate!=null?fmt.usd(S.rate,0):'—', st:S.rate==null?'info':S.rate>=T.hourlyBase?'good':S.rate>=T.hourlyFloor?'avg':'poor' },
+    { g:'Weekly Hours', t:T.weeklyHours+' Hours A Week', n:wk!=null?fmt.dec(wk,1):'—', st:wk==null?'info':(wk>=T.weeklyHours*0.8&&wk<=T.weeklyHours*1.1)?'good':'avg' },
+    { g:'Social Posts', t:T.postsPerMonth+' A Month', n:socOn?String(monthPosts):'Not Connected', st:socOn?pace(monthPosts/(T.postsPerMonth*monthFrac)):'info' }
+  ].sort((p,q)=>({good:0,avg:1,poor:2,info:3})[p.st]-({good:0,avg:1,poor:2,info:3})[q.st]);
+  h += sec('zk-7','7 · Financials And Goals','Best on target first');
+  h += '<div class="zk-c"><div class="lab-s">Annual Goal</div>'+bar('Collected '+S.yr, S.ytd, T.annualRevenue, fmt.usd(S.ytd), fmt.pct(S.ytdPct,0)+' of '+fmt.usd(T.annualRevenue))
+    + bar('This Month', S.monthColl, T.monthlyExpenses, fmt.usd(S.monthColl), fmt.pct(S.monthPct,0)+' of '+fmt.usd(T.monthlyExpenses)+' expenses')+'</div>';
+  h += '<div class="tbl-wrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>Goal</th><th>Target</th><th>Now</th><th>Status</th></tr></thead><tbody>'
+    + goals.map(x=>'<tr><td data-l="Goal"><b>'+x.g+'</b></td><td class="small" data-l="Target">'+x.t+'</td><td data-l="Now">'+x.n+'</td><td data-l="Status">'+flag(x.st)+'</td></tr>').join('')+'</tbody></table></div>';
+
+  /* 8. Company Profile */
+  const pr = (k,v) => '<div class="zk-pf"><b>'+k+'</b>'+v+'</div>';
+  h += sec('zk-8','8 · Company Profile');
+  h += '<div class="zk-c">'+pr('Business','Zeke Kemp Consulting')+pr('Type','Sole Proprietor (LLC planned Jan 1, 2027)')+pr('Location','Pompano Beach, FL')+pr('Offer','Marketing, AI Automation And Operations')+pr('Website',esc(c.website||''))+pr('Contact',esc(c.channel||''))+pr('Founder',esc(c.owner||'Zeke Kemp'))+pr('Growth Phase',esc(c.phase||'Building'))+pr('In Business Since',c.since?fmt.date(c.since):'—')+'</div>';
+  return h+'</div>';
+}
+
 function cardFor(c, acct, sIn){
   AF = acct ? { cid:c.id, acct } : null;
   try { return cardForInner(c, acct, sIn); } finally { AF = null; }
@@ -2260,7 +2513,9 @@ function cardForInner(c, acct, sIn){
   if(shop || mixed){ try { const pa = mixed && aS ? aS : a, mb = mxBase(c.id,b), pu = pa.cust||pa.leads||0;
     o += cell('Average Order Value', rv&&pu?fmt.usd2(rv/pu):'—') + cell('Website Views',fmt.int(mb.lpv)) + cell('Adds To Cart',fmt.int(mb.atc)) + cell('Checkouts Started',fmt.int(mb.chk)) + cell('Checkout-To-Purchase Rate', mb.chk?fmt.pct(pu/mb.chk*100,0):'—'); } catch(e){} }
   if(tk.revenue){ o += cell('Revenue',fmt.usd(rv||0)); { const rs = (mixed&&aS) ? aS.spend : a.spend; o += cell('ROAS',rv&&rs?fmt.dec(rv/rs,2)+'x':'—', rv&&rs?(rv/rs>=1?'good':'poor'):''); } }
-  const pay = (c.billing.model==='hourly' && c.billing.hourlyRate) ? '<div class="meta"><b>Pay Owed:</b> '+fmt.usd(hrs*c.billing.hourlyRate)+' <span class="muted">('+fmt.dec(hrs,2)+' hrs × '+fmt.usd(c.billing.hourlyRate)+')</span></div>' : '';
+  const payP = (!acct || true) ? payCardLines(c,b) : '';
+  const ovr = (c.billing.model==='retainer+hours' && c.billing.includedHours>0) ? (function(){ const ms0 = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), u = sum(rowsFor('hours',c.id,{start:ms0,end:TODAY}),r=>r.hours), x = Math.max(0,u-c.billing.includedHours), per = c.billing.blockHours>0 ? c.billing.blockPrice/c.billing.blockHours : 0; return '<div class="meta"><b>Extra Hours Owed (This Month):</b> '+fmt.usd(x*per)+' <span class="muted">('+fmt.dec(x,2)+' hrs over '+c.billing.includedHours+' included)</span></div><div class="meta"><b>Owed By:</b> <span class="muted">Pay Terms Not Set</span></div>'; })() : '';
+  const pay = payP || ((c.billing.model==='hourly' && c.billing.hourlyRate) ? '<div class="meta"><b>Pay Owed:</b> '+fmt.usd(hrs*c.billing.hourlyRate)+' <span class="muted">('+fmt.dec(hrs,2)+' hrs × '+fmt.usd(c.billing.hourlyRate)+')</span></div><div class="meta"><b>Owed By:</b> <span class="muted">Pay Terms Not Set</span></div>' : '') + ovr;
   const name = c.name + (acct ? ' · '+acct : '');
   return '<div class="ccard t-'+s.tier.cls+'"><div class="top"><div><div class="nm">'+esc(name)+'</div><div class="meta">'+esc(c.industry)+(fee?' · '+fee:'')+'</div></div>'+tierBadge(s,true)+'</div>'
     + '<div class="meta"><b>Confidence Phase:</b> '+esc(c.phase||'Not Set')+'</div><div class="meta"><b>What We Do:</b> '+esc((c.services||[]).slice(0,3).join(', ')||'Not Set')+'</div>'
@@ -2271,17 +2526,17 @@ function cardForInner(c, acct, sIn){
     + '<button class="open" data-open="'+c.id+'"'+(acct?' data-acct="'+esc(acct)+'"':'')+'>Open Client Dashboard</button></div>';
 }
 function renderSnapshot(){
-  const act = DATA.clients.filter(c=>c.status==='Active');
+  const act = DATA.clients.filter(c=>c.status==='Active' && c.type!=='Internal'), hasZkc = DATA.clients.some(c=>c.id==='zkc' && c.status==='Active');
   let list = snapEntries(act.filter(isAdClient).concat(act.filter(c=>!isAdClient(c))));
   if(SNAP_SORT==='attention') list.reverse();
   else if(SNAP_SORT==='az') list.sort((x,y)=>(x.c.name+(x.acct||'')).localeCompare(y.c.name+(y.acct||'')));
   const B = (k,l) => '<button class="btn '+(SNAP_SORT===k?'':'ghost')+'" data-sort="'+k+'">'+l+'</button>';
   let h = '<div class="sec">Performance Key <span class="hint">Hover any badge to see the score behind it.</span></div>'+renderTierLegend();
   h += '<div class="sec">All Clients <span class="hint">'+esc(rangeBounds().label)+'</span><span style="margin-left:auto;display:flex;gap:8px">'+B('best','Top Performers First')+B('attention','Needs Attention First')+B('az','Alphabetical')+'</span>'+showToggle()+'</div>'+showNote();
-  h += '<div class="grid g3">'+list.map(x=>cardFor(x.c,x.acct,x.s)).join('')+'</div>';
+  h += '<div class="grid g3">'+list.map(x=>cardFor(x.c,x.acct,x.s)).join('')+(hasZkc?zkcCardHtml():'')+'</div>';
   const Y = '<span class="flag good">Yes</span>', N = '<span class="muted">—</span>';
   h += '<div class="sec">What We Track For Each Client</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Client</th><th>Leads</th><th>Qualified</th><th>Sales-Ready</th><th>Sales Won</th><th>Revenue</th><th>Landing Pages</th><th>Page Behavior</th><th>Lead Handling</th><th>Profit Stages</th></tr></thead><tbody>'
-    + list.map(x=>{ const c = x.c, t = tracksOf(c); return '<tr><td><b>'+esc(c.name)+(x.acct?' · '+esc(x.acct):'')+'</b></td><td>'+((function(){ const st = (x.acct && c.metricSetsByAccount && c.metricSetsByAccount[x.acct]) || c.metricSets || ['leadgen']; return st.includes('leadgen') || !st.includes('purchase') ? Y : N; })())+'</td><td>'+(t.qualified?Y:N)+'</td><td>'+(t.salesReady?Y:N)+'</td><td>'+(t.customers?Y+' <span class="small muted">'+esc(saleWord(c))+'</span>':N)+'</td><td>'+(t.revenue?Y:N)+'</td><td>'+(t.pages?Y:N)+'</td><td>'+(t.clarity?Y:N)+'</td><td>'+(t.ops?Y:N)+'</td><td>'+(c.stageTracked?((c.stageOnly||c.stageTracked===1)?'Stage '+c.stageTracked+' Only':'1 To '+c.stageTracked):N)+'</td></tr>'; }).join('')+'</tbody></table></div>';
+    + list.map(x=>{ const c = x.c, t = tracksOf(c); return '<tr><td><b>'+esc(c.name)+(x.acct?' · '+esc(x.acct):'')+'</b></td><td>'+((function(){ const st = (x.acct && c.metricSetsByAccount && c.metricSetsByAccount[x.acct]) || c.metricSets || ['leadgen']; return st.includes('leadgen') || !st.includes('purchase') ? Y : N; })())+'</td><td>'+(t.qualified?Y:N)+'</td><td>'+(t.salesReady?Y:N)+'</td><td style="white-space:nowrap">'+(t.customers?Y+' <span class="small muted">'+esc(saleWord(c))+'</span>':N)+'</td><td>'+(t.revenue?Y:N)+'</td><td>'+(t.pages?Y:N)+'</td><td>'+(t.clarity?Y:N)+'</td><td>'+(t.ops?Y:N)+'</td><td>'+(c.stageTracked?((c.stageOnly||c.stageTracked===1)?'Stage '+c.stageTracked+' Only':'1 To '+c.stageTracked):N)+'</td></tr>'; }).join('')+'</tbody></table></div>';
   document.getElementById('panel-snapshot').innerHTML = h;
 }
 
@@ -2300,6 +2555,7 @@ function renderClients(){
   drawClientCharts(clientById(CURRENT));
 }
 function renderClientDetail(c){
+  if(c.type==='Internal') return renderZkcDetail(c);
   if(c.noBlend && !ACCT && c.accounts && c.accounts.length) ACCT = c.accounts[0].name;
   const b = rangeBounds(), s = scoreClient(c.id), g = goalsFor(c), bl0 = c.billing, bl = (bl0.model==='hourly' && bl0.cap && bl0.hourlyRate && !bl0.includedHours && ACCT && c.accounts && c.accounts.length>1) ? Object.assign({}, bl0, { includedHours: bl0.cap/bl0.hourlyRate/c.accounts.length, cap: bl0.cap/c.accounts.length }) : bl0;
   const rows = rowsFor('campaigns',c.id,b), a = aggCamp(rows), ad = isAdClient(c);
@@ -2457,6 +2713,7 @@ function renderClientDetail(c){
     + '</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Area</th><th class="num">Hours</th><th>Change</th></tr></thead><tbody>'
     + hr.slice(-8).reverse().map(r=>'<tr><td>'+fmt.date(r.date)+'</td><td>'+esc(r.area)+'</td><td class="num">'+fmt.dec(r.hours,2)+'</td><td class="muted">'+esc(r.note)+'</td></tr>').join('')
     + (hr.length?'':'<tr><td colspan="4" class="empty-state">No hours logged in this range.</td></tr>') + '</tbody></table></div>';
+  h += paySchedHtml(c,b);
   const pays = DATA.payments.filter(p=>p.client===c.id).sort((x,y)=>y.date.localeCompare(x.date)).slice(0,6);
   if(pays.length) h += '<div class="tbl-wrap" style="margin-top:14px"><table class="tbl"><thead><tr><th>Date Paid</th><th>Type</th><th class="num">Amount</th><th>Status</th><th>Expected</th></tr></thead><tbody>'+((c.billingDay&&c.billing.model.indexOf('retainer')===0)?(function(){ let d = new Date(TODAY.getFullYear(), TODAY.getMonth(), c.billingDay); if(d<=TODAY) d = new Date(TODAY.getFullYear(), TODAY.getMonth()+1, c.billingDay); return '<tr><td>—</td><td>Retainer (Next)</td><td class="num">'+fmt.usd(c.billing.fee)+'</td><td><span class="flag info">Upcoming</span></td><td>'+fmt.date(iso(d))+'</td></tr>'; })():'')+pays.map(p=>'<tr><td>'+fmt.date(p.date)+'</td><td>'+esc((p.type==='Retainer' && /hours|hourly/.test(c.billing.model)) ? 'Hourly Plan' : p.type)+' '+esc(p.invoice)+'</td><td class="num">'+fmt.usd(p.amount)+'</td><td><span class="flag '+(p.status==='Paid'?'good':p.status==='Overdue'?'poor':'info')+'">'+esc(p.status)+'</span></td><td>'+(p.expected?fmt.date(p.expected):'—')+'</td></tr>').join('')+'</tbody></table></div>';
 
@@ -2482,7 +2739,24 @@ function moreList(items, n, tag){
     + '<button class="btn more-btn" onclick="var e=document.getElementById(\''+id+'\');var s=e.style.display===\'none\';e.style.display=s?\'block\':\'none\';this.textContent=s?\'Show Fewer\':\'+ '+(items.length-n)+' More\'">+ '+(items.length-n)+' More</button>';
 }
 let MORECOUNT = 0;
+function drawZkcWeek(){
+  const sun = addDays(TODAY, -TODAY.getDay()), days = [0,1,2,3,4,5,6].map(i=>addDays(sun,i)), keys = days.map(d=>iso(d));
+  const names = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const by = {}; (DATA.hours||[]).forEach(r=>{ const i = keys.indexOf(r.date); if(i<0||!(r.hours>0)) return; const k = r.client||'other'; (by[k] = by[k] || [0,0,0,0,0,0,0])[i] += r.hours; });
+  const order = Object.keys(by).sort((p,q)=>(p==='zkc'?-1:q==='zkc'?1:0)||sum(by[q])-sum(by[p]));
+  const nm = k => { const x = clientById(k); return x ? x.name.replace(' (Internal)',' (Internal)') : k; };
+  const ds = order.map(k=>({ label:nm(k), data:by[k].map(v=>+v.toFixed(2)), backgroundColor:BRAND_COLORS[k]||'#8a8a80', borderRadius:4, borderSkipped:false, datalabels:{ display:ctx=>ctx.dataset.data[ctx.dataIndex]>=0.25, color:k==='c2c'?'#fff':'#111', font:{ family:'Montserrat', weight:700, size:10 }, formatter:v=>v.toFixed(2).replace(/\.?0+$/,'') } }));
+  if(!ds.length) ds.push({ label:'No Hours Yet', data:[0,0,0,0,0,0,0], backgroundColor:'#ddd', datalabels:{ display:false } });
+  const totals = [0,1,2,3,4,5,6].map(i=>sum(ds,d=>d.data[i]));
+  const sunBand = { id:'sunBand', beforeDatasetsDraw(ch){ const a = ch.chartArea, x = ch.scales.x, w = x.getPixelForValue(1)-x.getPixelForValue(0), c = ch.ctx; c.save(); c.fillStyle = 'rgba(0,0,0,.07)'; c.fillRect(x.getPixelForValue(0)-w/2, a.top, w, a.bottom-a.top); c.restore(); } };
+  const totPlugin = { id:'totLbl', afterDatasetsDraw(ch){ const c = ch.ctx, x = ch.scales.x, y = ch.scales.y; c.save(); c.font = '700 11px Montserrat'; c.fillStyle = '#111'; c.textAlign = 'center'; totals.forEach((t,i)=>{ if(t>0) c.fillText(t.toFixed(2).replace(/\.?0+$/,'')+' hrs', x.getPixelForValue(i), y.getPixelForValue(t)-6); }); c.restore(); } };
+  mk('ch-zk-week', { type:'bar', data:{ labels:names.map((n,i)=>n+' '+days[i].getDate()), datasets:ds }, plugins:[sunBand,totPlugin],
+    options:{ responsive:true, maintainAspectRatio:false, layout:{ padding:{ top:22 } },
+      scales:{ x:{ stacked:true, grid:{ display:false }, ticks:{ color:ctx=>ctx.index===0?'#aaa':'#333', font:{ family:'Montserrat', weight:700, size:11 } } }, y:{ stacked:true, beginAtZero:true, grace:'10%', grid:{ color:'rgba(0,0,0,.06)' }, ticks:{ font:{ family:'Montserrat', size:10 }, precision:0 } } },
+      plugins:{ legend:{ position:'bottom' }, tooltip:{ callbacks:{ title:i=>names[i[0].dataIndex]+' '+fmt.short(keys[i[0].dataIndex]), label:c=>' '+c.dataset.label+': '+c.parsed.y.toFixed(2)+' hrs', footer:i=>'Total: '+totals[i[0].dataIndex].toFixed(2)+' hrs' } } } } });
+}
 function drawClientCharts(c){
+  if(c.type==='Internal'){ drawZkcWeek(); return; }
   if(!isAdClient(c)) return;
   drawBreakdownCharts(c);
   const b = rangeBounds(); const w = weekly(c.id, b.days?{start:b.start,end:b.end}:{start:addDays(TODAY,-91),end:addDays(TODAY,-1)}, 13);
@@ -2727,13 +3001,13 @@ function top8(c, res, sw, sw1){
    are just grouped so the page tells a story top to bottom.
 ================================================================== */
 const CHAPTERS = [
-  { id:1, name:'The Big Picture', ask:'How is this client doing overall?', secs:['summary','numbers','trends','journey'] },
-  { id:2, name:'The Offer And Goals', ask:'What are we selling, and what are we aiming for?', secs:['offer','goals'] },
-  { id:3, name:'The Ads', ask:'Are the ads working, and who is seeing them?', secs:['metrics','campaigns','ads','ranking','breakdowns','account'] },
-  { id:4, name:'The Landing Page', ask:'Once they click, do they stay and sign up?', secs:['pages','behavior'] },
-  { id:5, name:'The Follow-Up', ask:'What happens after they raise a hand?', secs:['followup','leadops','funnel'] },
-  { id:6, name:'The Return', ask:'Is it paying off?', secs:['results','profitability','hours'] },
-  { id:7, name:'Reference', ask:'The details behind the score, the profile and the analysis.', secs:['health','profile','analysis'] }
+  { id:1, name:'Executive Summary', ask:'How is this client performing overall?', secs:['summary','numbers','trends','journey'] },
+  { id:2, name:'Offer And Objectives', ask:'What are we offering, and what are we aiming for?', secs:['offer','goals'] },
+  { id:3, name:'Advertising Performance', ask:'Are the ads delivering, and who is seeing them?', secs:['metrics','campaigns','ads','ranking','breakdowns','account'] },
+  { id:4, name:'Landing Page Performance', ask:'Once people click, do they stay and sign up?', secs:['pages','behavior'] },
+  { id:5, name:'Lead Follow-Up And Conversion', ask:'What happens after a lead raises a hand?', secs:['followup','leadops','funnel'] },
+  { id:6, name:'Financial Return', ask:'Is the investment paying off?', secs:['results','profitability','hours','paysched'] },
+  { id:7, name:'Reference And Detail', ask:'The details behind the score, the profile and the analysis.', secs:['health','profile','analysis'] }
 ];
 
 const OFFER_ELEMENTS = [
@@ -3426,7 +3700,7 @@ function collapsify(){
     apply(); sec.addEventListener('click', e=>{ if(e.target.closest('[data-show],button,a,input,select,.info')) return; COLL[key] = !COLL[key]; apply(); });
   });
 }
-function renderAll(){ TIPREG = {}; TIPN = 0; RENDER[ACTIVE](); if(ACTIVE==='clients') collapsify(); expandDom(document.getElementById('panel-'+ACTIVE)); paginate(document.getElementById('panel-'+ACTIVE)); mobilizeTables(document.getElementById('panel-'+ACTIVE)); }
+function renderAll(){ TIPREG = {}; TIPN = 0; RENDER[ACTIVE](); { const dsh = document.getElementById('dashboard'); if(dsh) dsh.classList.toggle('zkc-view', ACTIVE==='clients' && CURRENT==='zkc'); } if(ACTIVE==='clients') collapsify(); expandDom(document.getElementById('panel-'+ACTIVE)); paginate(document.getElementById('panel-'+ACTIVE)); mobilizeTables(document.getElementById('panel-'+ACTIVE)); }
 function setTab(t){ ACTIVE = t; window.scrollTo(0,0); document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.id==='panel-'+t)); document.querySelectorAll('.tab-btn').forEach(x=>x.classList.toggle('active', x.dataset.tab===t)); renderAll(); window.scrollTo({ top:0 }); }
 function buildChrome(){
   document.getElementById('tabs').innerHTML = TABS.map(t=>'<button class="tab-btn" data-tab="'+t[0]+'">'+t[1]+'</button>').join('');
